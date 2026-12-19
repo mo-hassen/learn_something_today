@@ -1,4 +1,4 @@
-package com.example.learn_something_today
+package et.edu.aau.learnsomethingtoday
 
 import io.flutter.embedding.android.FlutterActivity
 
