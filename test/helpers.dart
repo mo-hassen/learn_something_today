@@ -141,8 +141,11 @@ Future<void> pumpApp(
           ai ?? StubAiRepository(delay: Duration.zero),
         ),
         nowProvider.overrideWithValue(now ?? testClock),
-        if (favourites != null)
-          favouritesRepositoryProvider.overrideWithValue(favourites),
+        // The app keeps favourites in drift; widget tests keep them in
+        // memory, so each test starts with none.
+        favouritesRepositoryProvider.overrideWithValue(
+          favourites ?? InMemoryFavouritesRepository(),
+        ),
         // The app keeps settings in shared_preferences; widget tests keep
         // them in memory so that no test sees another test's settings.
         settingsRepositoryProvider.overrideWithValue(

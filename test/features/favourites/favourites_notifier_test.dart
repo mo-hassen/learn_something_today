@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:learn_something_today/features/auth/data/auth_notifier.dart';
 import 'package:learn_something_today/features/auth/data/auth_repository.dart';
 import 'package:learn_something_today/features/favourites/data/favourites_notifier.dart';
+import 'package:learn_something_today/features/favourites/data/favourites_repository.dart';
 
 import '../../helpers.dart';
 
@@ -16,6 +17,9 @@ void main() {
       overrides: [
         authRepositoryProvider.overrideWithValue(
           InMemoryAuthRepository(delay: Duration.zero),
+        ),
+        favouritesRepositoryProvider.overrideWithValue(
+          InMemoryFavouritesRepository(),
         ),
       ],
     );

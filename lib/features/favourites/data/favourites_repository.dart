@@ -1,11 +1,14 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/database/app_database.dart';
 import '../domain/favourite.dart';
+import 'drift_favourites_repository.dart';
 
 part 'favourites_repository.g.dart';
 
-/// Where saved articles are kept. Milestone 2 adds a drift database for
-/// offline reading and a Firestore copy for syncing between devices.
+/// Where saved articles are kept. The app keeps them in drift
+/// ([DriftFavouritesRepository]); tests use
+/// [InMemoryFavouritesRepository].
 abstract interface class FavouritesRepository {
   Future<List<Favourite>> loadAll();
 
@@ -33,9 +36,9 @@ class InMemoryFavouritesRepository implements FavouritesRepository {
   }
 }
 
-/// Kept alive on purpose: an in-memory repository that was disposed when no
-/// screen watched it would forget every favourite.
+/// The favourites in the app's database. Kept alive with the database it
+/// uses, for the whole run.
 @Riverpod(keepAlive: true)
 FavouritesRepository favouritesRepository(Ref ref) {
-  return InMemoryFavouritesRepository();
+  return DriftFavouritesRepository(ref.watch(appDatabaseProvider));
 }
