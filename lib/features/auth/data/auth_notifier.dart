@@ -13,7 +13,23 @@ part 'auth_notifier.g.dart';
 @Riverpod(keepAlive: true)
 class Auth extends _$Auth {
   @override
-  AppUser? build() => ref.watch(authRepositoryProvider).currentUser;
+  AppUser? build() {
+    final repository = ref.watch(authRepositoryProvider);
+    // After a restart Firebase signs the reader in again from the account
+    // kept on the phone, a moment after the app starts. The stream also
+    // reports a sign-out from elsewhere (an account turned off).
+    final subscription = repository.authStateChanges().listen(_onAuthChanged);
+    ref.onDispose(subscription.cancel);
+    return repository.currentUser;
+  }
+
+  /// Follows sign-ins and sign-outs. A change to the same account (Firebase
+  /// sends one when the name is saved after registering) is left out, so
+  /// the name the reader just typed is not replaced by an older copy.
+  void _onAuthChanged(AppUser? user) {
+    if (user?.id == state?.id) return;
+    state = user;
+  }
 
   Future<void> signIn({required String email, required String password}) async {
     state = await ref
