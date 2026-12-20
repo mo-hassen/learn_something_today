@@ -55,4 +55,4 @@ final class SettingsRepositoryProvider
 }
 
 String _$settingsRepositoryHash() =>
-    r'bf3155f3ce75bc1dda9c23c339687fc3500504c1';
+    r'b47e2e13847906489b64a17543417853fd126384';

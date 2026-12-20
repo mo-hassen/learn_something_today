@@ -143,8 +143,11 @@ Future<void> pumpApp(
         nowProvider.overrideWithValue(now ?? testClock),
         if (favourites != null)
           favouritesRepositoryProvider.overrideWithValue(favourites),
-        if (settings != null)
-          settingsRepositoryProvider.overrideWithValue(settings),
+        // The app keeps settings in shared_preferences; widget tests keep
+        // them in memory so that no test sees another test's settings.
+        settingsRepositoryProvider.overrideWithValue(
+          settings ?? InMemorySettingsRepository(),
+        ),
       ],
       retry: (retryCount, error) => null, // no automatic retries in tests
       child: const LearnSomethingTodayApp(),
