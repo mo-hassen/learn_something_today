@@ -8,6 +8,7 @@ import '../../../core/router/routes.dart';
 import '../../favourites/data/favourites_notifier.dart';
 import '../data/articles_providers.dart';
 import '../data/reading_aloud_notifier.dart';
+import '../data/share_service.dart';
 import '../domain/article.dart';
 import 'widgets/fallback_notice.dart';
 import 'widgets/language_toggle.dart';
@@ -36,7 +37,7 @@ class ArticleReaderScreen extends ConsumerWidget {
         actions: [
           if (article.value case final loaded?) ...[
             _ReadAloudButton(article: loaded),
-            const _ShareButton(),
+            _ShareButton(article: loaded),
             _BookmarkButton(article: loaded),
           ],
         ],
@@ -161,17 +162,30 @@ class _ReadingAloudBanner extends StatelessWidget {
   }
 }
 
-class _ShareButton extends StatelessWidget {
-  const _ShareButton();
+class _ShareButton extends ConsumerWidget {
+  const _ShareButton({required this.article});
+
+  final Article article;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return IconButton(
       tooltip: 'Share',
       icon: const Icon(Icons.share),
-      onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Sharing is added in the next version.')),
-      ),
+      onPressed: () async {
+        final messenger = ScaffoldMessenger.of(context);
+        try {
+          await ref.read(shareServiceProvider).shareArticle(article);
+        } on Exception {
+          messenger
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              const SnackBar(
+                content: Text('Sharing did not work. Please try again.'),
+              ),
+            );
+        }
+      },
     );
   }
 }

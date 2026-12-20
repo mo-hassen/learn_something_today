@@ -104,13 +104,33 @@ void main() {
     expect(find.text('Reading aloud'), findsNothing);
   });
 
-  testWidgets('share tells the reader it is not available yet', (tester) async {
-    await pumpApp(tester, initialLocation: lalibelaAmharic);
+  testWidgets('share opens the share sheet with the open article', (
+    tester,
+  ) async {
+    final share = FakeShareService();
+    await pumpApp(tester, initialLocation: lalibelaAmharic, share: share);
 
     await tester.tap(find.byTooltip('Share'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sharing is added in the next version.'), findsOneWidget);
+    expect(share.shared.single.id, 'lalibela');
+    expect(share.shared.single.title, 'ላሊበላ');
+  });
+
+  testWidgets('a share that fails says so', (tester) async {
+    await pumpApp(
+      tester,
+      initialLocation: lalibelaAmharic,
+      share: FakeShareService(failing: true),
+    );
+
+    await tester.tap(find.byTooltip('Share'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Sharing did not work. Please try again.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the AI button opens the AI tools for the same article', (
