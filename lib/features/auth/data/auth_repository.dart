@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/firebase/firebase_providers.dart';
 import '../../../core/network/app_exception.dart';
 import '../domain/app_user.dart';
 import '../domain/credentials_validator.dart';
@@ -133,5 +133,5 @@ class InMemoryAuthRepository implements AuthRepository {
 /// `authRepositoryProvider.overrideWithValue(InMemoryAuthRepository())`.
 @Riverpod(keepAlive: true)
 AuthRepository authRepository(Ref ref) {
-  return FirebaseAuthRepository(FirebaseAuth.instance);
+  return FirebaseAuthRepository(ref.watch(firebaseAuthProvider));
 }
