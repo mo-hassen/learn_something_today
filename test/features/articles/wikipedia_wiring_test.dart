@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:learn_something_today/core/domain/article_language.dart';
 import 'package:learn_something_today/core/router/routes.dart';
 import 'package:learn_something_today/features/articles/data/articles_repository.dart';
-import 'package:learn_something_today/features/articles/data/wikipedia_articles_repository.dart';
+import 'package:learn_something_today/features/articles/data/cached_articles_repository.dart';
 import 'package:learn_something_today/features/articles/domain/on_this_day_fact.dart';
 import 'package:learn_something_today/features/articles/presentation/article_reader_screen.dart';
 import 'package:learn_something_today/features/articles/presentation/widgets/fallback_notice.dart';
@@ -23,11 +23,11 @@ class EnglishEventsRepository extends InMemoryArticlesRepository {
 }
 
 void main() {
-  test('the app reads its articles from Wikipedia', () {
+  test('the app reads its articles from Wikipedia, through the cache', () {
     final container = ProviderContainer.test();
     expect(
       container.read(articlesRepositoryProvider),
-      isA<WikipediaArticlesRepository>(),
+      isA<CachedArticlesRepository>(),
     );
   });
 

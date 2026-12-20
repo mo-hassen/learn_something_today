@@ -25,6 +25,10 @@ abstract class Article with _$Article {
     /// True when the reader asked for Amharic but only English exists, so
     /// this is the English version shown in its place.
     @Default(false) bool isFallback,
+
+    /// True when Wikipedia could not be reached and this is the copy saved
+    /// on the phone the last time the article was opened.
+    @Default(false) bool fromCache,
   }) = _Article;
 
   const Article._();

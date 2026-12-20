@@ -1,10 +1,13 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/database/app_database.dart';
 import '../../../core/domain/article_language.dart';
 import '../../../core/network/app_exception.dart';
 import '../../../core/network/dio_provider.dart';
 import '../domain/article.dart';
 import '../domain/on_this_day_fact.dart';
+import 'article_cache.dart';
+import 'cached_articles_repository.dart';
 import 'sample_articles.dart';
 import 'wikipedia_articles_repository.dart';
 
@@ -135,10 +138,14 @@ class InMemoryArticlesRepository implements ArticlesRepository {
   }
 }
 
-/// The repository as a provider: Wikipedia, through the app's one HTTP
-/// client. Tests replace it with
+/// The repository as a provider: Wikipedia through the app's one HTTP
+/// client, with every answer kept in the drift database for offline
+/// reading. Tests replace it with
 /// `articlesRepositoryProvider.overrideWithValue(...)`.
 @Riverpod(keepAlive: true)
 ArticlesRepository articlesRepository(Ref ref) {
-  return WikipediaArticlesRepository(ref.watch(dioProvider));
+  return CachedArticlesRepository(
+    remote: WikipediaArticlesRepository(ref.watch(dioProvider)),
+    cache: DriftArticleCache(ref.watch(appDatabaseProvider)),
+  );
 }

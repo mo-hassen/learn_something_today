@@ -16,7 +16,9 @@ mixin _$Article {
 
  String get id; String get title; ArticleLanguage get language; String get summary; String get fullText; String get articleUrl; DateTime get updatedAt; String? get imageUrl;/// True when the reader asked for Amharic but only English exists, so
 /// this is the English version shown in its place.
- bool get isFallback;
+ bool get isFallback;/// True when Wikipedia could not be reached and this is the copy saved
+/// on the phone the last time the article was opened.
+ bool get fromCache;
 /// Create a copy of Article
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,16 +29,16 @@ $ArticleCopyWith<Article> get copyWith => _$ArticleCopyWithImpl<Article>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Article&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.language, language) || other.language == language)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.fullText, fullText) || other.fullText == fullText)&&(identical(other.articleUrl, articleUrl) || other.articleUrl == articleUrl)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.isFallback, isFallback) || other.isFallback == isFallback));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Article&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.language, language) || other.language == language)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.fullText, fullText) || other.fullText == fullText)&&(identical(other.articleUrl, articleUrl) || other.articleUrl == articleUrl)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.isFallback, isFallback) || other.isFallback == isFallback)&&(identical(other.fromCache, fromCache) || other.fromCache == fromCache));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,title,language,summary,fullText,articleUrl,updatedAt,imageUrl,isFallback);
+int get hashCode => Object.hash(runtimeType,id,title,language,summary,fullText,articleUrl,updatedAt,imageUrl,isFallback,fromCache);
 
 @override
 String toString() {
-  return 'Article(id: $id, title: $title, language: $language, summary: $summary, fullText: $fullText, articleUrl: $articleUrl, updatedAt: $updatedAt, imageUrl: $imageUrl, isFallback: $isFallback)';
+  return 'Article(id: $id, title: $title, language: $language, summary: $summary, fullText: $fullText, articleUrl: $articleUrl, updatedAt: $updatedAt, imageUrl: $imageUrl, isFallback: $isFallback, fromCache: $fromCache)';
 }
 
 
@@ -47,7 +49,7 @@ abstract mixin class $ArticleCopyWith<$Res>  {
   factory $ArticleCopyWith(Article value, $Res Function(Article) _then) = _$ArticleCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, ArticleLanguage language, String summary, String fullText, String articleUrl, DateTime updatedAt, String? imageUrl, bool isFallback
+ String id, String title, ArticleLanguage language, String summary, String fullText, String articleUrl, DateTime updatedAt, String? imageUrl, bool isFallback, bool fromCache
 });
 
 
@@ -64,7 +66,7 @@ class _$ArticleCopyWithImpl<$Res>
 
 /// Create a copy of Article
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? language = null,Object? summary = null,Object? fullText = null,Object? articleUrl = null,Object? updatedAt = null,Object? imageUrl = freezed,Object? isFallback = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? language = null,Object? summary = null,Object? fullText = null,Object? articleUrl = null,Object? updatedAt = null,Object? imageUrl = freezed,Object? isFallback = null,Object? fromCache = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -75,6 +77,7 @@ as String,articleUrl: null == articleUrl ? _self.articleUrl : articleUrl // igno
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,isFallback: null == isFallback ? _self.isFallback : isFallback // ignore: cast_nullable_to_non_nullable
+as bool,fromCache: null == fromCache ? _self.fromCache : fromCache // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -160,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  ArticleLanguage language,  String summary,  String fullText,  String articleUrl,  DateTime updatedAt,  String? imageUrl,  bool isFallback)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  ArticleLanguage language,  String summary,  String fullText,  String articleUrl,  DateTime updatedAt,  String? imageUrl,  bool isFallback,  bool fromCache)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Article() when $default != null:
-return $default(_that.id,_that.title,_that.language,_that.summary,_that.fullText,_that.articleUrl,_that.updatedAt,_that.imageUrl,_that.isFallback);case _:
+return $default(_that.id,_that.title,_that.language,_that.summary,_that.fullText,_that.articleUrl,_that.updatedAt,_that.imageUrl,_that.isFallback,_that.fromCache);case _:
   return orElse();
 
 }
@@ -181,10 +184,10 @@ return $default(_that.id,_that.title,_that.language,_that.summary,_that.fullText
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  ArticleLanguage language,  String summary,  String fullText,  String articleUrl,  DateTime updatedAt,  String? imageUrl,  bool isFallback)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  ArticleLanguage language,  String summary,  String fullText,  String articleUrl,  DateTime updatedAt,  String? imageUrl,  bool isFallback,  bool fromCache)  $default,) {final _that = this;
 switch (_that) {
 case _Article():
-return $default(_that.id,_that.title,_that.language,_that.summary,_that.fullText,_that.articleUrl,_that.updatedAt,_that.imageUrl,_that.isFallback);case _:
+return $default(_that.id,_that.title,_that.language,_that.summary,_that.fullText,_that.articleUrl,_that.updatedAt,_that.imageUrl,_that.isFallback,_that.fromCache);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +204,10 @@ return $default(_that.id,_that.title,_that.language,_that.summary,_that.fullText
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  ArticleLanguage language,  String summary,  String fullText,  String articleUrl,  DateTime updatedAt,  String? imageUrl,  bool isFallback)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  ArticleLanguage language,  String summary,  String fullText,  String articleUrl,  DateTime updatedAt,  String? imageUrl,  bool isFallback,  bool fromCache)?  $default,) {final _that = this;
 switch (_that) {
 case _Article() when $default != null:
-return $default(_that.id,_that.title,_that.language,_that.summary,_that.fullText,_that.articleUrl,_that.updatedAt,_that.imageUrl,_that.isFallback);case _:
+return $default(_that.id,_that.title,_that.language,_that.summary,_that.fullText,_that.articleUrl,_that.updatedAt,_that.imageUrl,_that.isFallback,_that.fromCache);case _:
   return null;
 
 }
@@ -216,7 +219,7 @@ return $default(_that.id,_that.title,_that.language,_that.summary,_that.fullText
 
 
 class _Article extends Article {
-  const _Article({required this.id, required this.title, required this.language, required this.summary, required this.fullText, required this.articleUrl, required this.updatedAt, this.imageUrl, this.isFallback = false}): super._();
+  const _Article({required this.id, required this.title, required this.language, required this.summary, required this.fullText, required this.articleUrl, required this.updatedAt, this.imageUrl, this.isFallback = false, this.fromCache = false}): super._();
   
 
 @override final  String id;
@@ -230,6 +233,9 @@ class _Article extends Article {
 /// True when the reader asked for Amharic but only English exists, so
 /// this is the English version shown in its place.
 @override@JsonKey() final  bool isFallback;
+/// True when Wikipedia could not be reached and this is the copy saved
+/// on the phone the last time the article was opened.
+@override@JsonKey() final  bool fromCache;
 
 /// Create a copy of Article
 /// with the given fields replaced by the non-null parameter values.
@@ -241,16 +247,16 @@ _$ArticleCopyWith<_Article> get copyWith => __$ArticleCopyWithImpl<_Article>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Article&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.language, language) || other.language == language)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.fullText, fullText) || other.fullText == fullText)&&(identical(other.articleUrl, articleUrl) || other.articleUrl == articleUrl)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.isFallback, isFallback) || other.isFallback == isFallback));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Article&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.language, language) || other.language == language)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.fullText, fullText) || other.fullText == fullText)&&(identical(other.articleUrl, articleUrl) || other.articleUrl == articleUrl)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.isFallback, isFallback) || other.isFallback == isFallback)&&(identical(other.fromCache, fromCache) || other.fromCache == fromCache));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,title,language,summary,fullText,articleUrl,updatedAt,imageUrl,isFallback);
+int get hashCode => Object.hash(runtimeType,id,title,language,summary,fullText,articleUrl,updatedAt,imageUrl,isFallback,fromCache);
 
 @override
 String toString() {
-  return 'Article(id: $id, title: $title, language: $language, summary: $summary, fullText: $fullText, articleUrl: $articleUrl, updatedAt: $updatedAt, imageUrl: $imageUrl, isFallback: $isFallback)';
+  return 'Article(id: $id, title: $title, language: $language, summary: $summary, fullText: $fullText, articleUrl: $articleUrl, updatedAt: $updatedAt, imageUrl: $imageUrl, isFallback: $isFallback, fromCache: $fromCache)';
 }
 
 
@@ -261,7 +267,7 @@ abstract mixin class _$ArticleCopyWith<$Res> implements $ArticleCopyWith<$Res> {
   factory _$ArticleCopyWith(_Article value, $Res Function(_Article) _then) = __$ArticleCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, ArticleLanguage language, String summary, String fullText, String articleUrl, DateTime updatedAt, String? imageUrl, bool isFallback
+ String id, String title, ArticleLanguage language, String summary, String fullText, String articleUrl, DateTime updatedAt, String? imageUrl, bool isFallback, bool fromCache
 });
 
 
@@ -278,7 +284,7 @@ class __$ArticleCopyWithImpl<$Res>
 
 /// Create a copy of Article
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? language = null,Object? summary = null,Object? fullText = null,Object? articleUrl = null,Object? updatedAt = null,Object? imageUrl = freezed,Object? isFallback = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? language = null,Object? summary = null,Object? fullText = null,Object? articleUrl = null,Object? updatedAt = null,Object? imageUrl = freezed,Object? isFallback = null,Object? fromCache = null,}) {
   return _then(_Article(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -289,6 +295,7 @@ as String,articleUrl: null == articleUrl ? _self.articleUrl : articleUrl // igno
 as String,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,imageUrl: freezed == imageUrl ? _self.imageUrl : imageUrl // ignore: cast_nullable_to_non_nullable
 as String?,isFallback: null == isFallback ? _self.isFallback : isFallback // ignore: cast_nullable_to_non_nullable
+as bool,fromCache: null == fromCache ? _self.fromCache : fromCache // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
