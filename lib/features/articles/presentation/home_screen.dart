@@ -9,6 +9,7 @@ import '../../settings/data/settings_notifier.dart';
 import '../data/articles_providers.dart';
 import '../domain/on_this_day_fact.dart';
 import 'widgets/article_card.dart';
+import 'widgets/fallback_notice.dart';
 import 'widgets/language_toggle.dart';
 
 /// The first tab: today's featured article and the "On This Day" events.
@@ -86,6 +87,7 @@ class _OnThisDaySection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final facts = ref.watch(onThisDayProvider);
     final today = ref.watch(nowProvider);
+    final language = ref.watch(preferredLanguageProvider);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: facts.hasValue ? 0 : 24),
       child: AsyncBody(
@@ -98,8 +100,14 @@ class _OnThisDaySection extends ConsumerWidget {
               message: 'No events are recorded for today.',
             );
           }
+          // The events come in English when Amharic Wikipedia has none.
+          final inAnotherLanguage = facts.any((f) => f.language != language);
           return Column(
             children: [
+              if (inAnotherLanguage) ...[
+                const FallbackNotice(message: FallbackNotice.eventsMessage),
+                const SizedBox(height: 8),
+              ],
               for (final fact in facts) _FactTile(fact: fact, today: today),
             ],
           );

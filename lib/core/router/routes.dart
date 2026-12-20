@@ -15,16 +15,19 @@ abstract final class Routes {
 
   /// The article reader. The language is a query parameter, so the URL
   /// alone says which version is open: `/article/lalibela?lang=en`.
+  ///
+  /// The id is encoded: Wikipedia titles can contain `/` (`AC/DC`), which
+  /// would otherwise split the path. go_router decodes it again.
   static String articleFor(String id, ArticleLanguage language) {
     return Uri(
-      path: '/article/$id',
+      path: '/article/${Uri.encodeComponent(id)}',
       queryParameters: {'lang': language.code},
     ).toString();
   }
 
   static String aiToolsFor(String id, ArticleLanguage language) {
     return Uri(
-      path: '/article/$id/ai',
+      path: '/article/${Uri.encodeComponent(id)}/ai',
       queryParameters: {'lang': language.code},
     ).toString();
   }

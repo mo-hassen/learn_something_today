@@ -2,15 +2,17 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/domain/article_language.dart';
 import '../../../core/network/app_exception.dart';
+import '../../../core/network/dio_provider.dart';
 import '../domain/article.dart';
 import '../domain/on_this_day_fact.dart';
 import 'sample_articles.dart';
+import 'wikipedia_articles_repository.dart';
 
 part 'articles_repository.g.dart';
 
 /// What the app needs from an article source. The screens and providers
-/// depend on this interface. Milestone 2 adds an implementation that calls
-/// the Wikipedia REST API, and nothing above this line changes.
+/// depend on this interface. The app uses [WikipediaArticlesRepository];
+/// tests use [InMemoryArticlesRepository] with the sample articles.
 abstract interface class ArticlesRepository {
   /// The article of the day. When [language] has no version of it, the
   /// English version comes back with `isFallback` set.
@@ -133,7 +135,10 @@ class InMemoryArticlesRepository implements ArticlesRepository {
   }
 }
 
-/// The repository as a provider. Tests replace it with
+/// The repository as a provider: Wikipedia, through the app's one HTTP
+/// client. Tests replace it with
 /// `articlesRepositoryProvider.overrideWithValue(...)`.
 @Riverpod(keepAlive: true)
-ArticlesRepository articlesRepository(Ref ref) => InMemoryArticlesRepository();
+ArticlesRepository articlesRepository(Ref ref) {
+  return WikipediaArticlesRepository(ref.watch(dioProvider));
+}
