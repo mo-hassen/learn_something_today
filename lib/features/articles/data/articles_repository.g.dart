@@ -8,13 +8,15 @@ part of 'articles_repository.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The repository as a provider. Tests replace it with
+/// The repository as a provider: Wikipedia, through the app's one HTTP
+/// client. Tests replace it with
 /// `articlesRepositoryProvider.overrideWithValue(...)`.
 
 @ProviderFor(articlesRepository)
 final articlesRepositoryProvider = ArticlesRepositoryProvider._();
 
-/// The repository as a provider. Tests replace it with
+/// The repository as a provider: Wikipedia, through the app's one HTTP
+/// client. Tests replace it with
 /// `articlesRepositoryProvider.overrideWithValue(...)`.
 
 final class ArticlesRepositoryProvider
@@ -25,7 +27,8 @@ final class ArticlesRepositoryProvider
           ArticlesRepository
         >
     with $Provider<ArticlesRepository> {
-  /// The repository as a provider. Tests replace it with
+  /// The repository as a provider: Wikipedia, through the app's one HTTP
+  /// client. Tests replace it with
   /// `articlesRepositoryProvider.overrideWithValue(...)`.
   ArticlesRepositoryProvider._()
     : super(
@@ -62,4 +65,4 @@ final class ArticlesRepositoryProvider
 }
 
 String _$articlesRepositoryHash() =>
-    r'ca1a4f711b7707eeb4497a5cb85a9ba7b4ea1124';
+    r'065b5c71d0f4ce4bfba96bd6102c5ca2b670ffb0';

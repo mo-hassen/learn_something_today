@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Wikipedia and Firebase are on the internet. Debug builds get this
+         permission from src/debug; a release build needs it here. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="learn_something_today"
         android:name="${applicationName}"
