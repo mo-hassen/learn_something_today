@@ -1,17 +1,27 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/network/app_exception.dart';
 import '../domain/app_user.dart';
 import '../domain/credentials_validator.dart';
+import 'firebase_auth_repository.dart';
 
 part 'auth_repository.g.dart';
 
-/// Where accounts live. Milestone 2 adds a Firebase Auth implementation;
-/// the sign-in screen and the notifier above it do not change.
+/// Where accounts live. The app uses [FirebaseAuthRepository]; tests use
+/// [InMemoryAuthRepository]. The sign-in screen and the notifier above
+/// it are the same for both.
 ///
 /// Methods throw a [ValidationException] when the input is rejected.
 abstract interface class AuthRepository {
   AppUser? get currentUser;
+
+  /// The signed-in user each time it changes: on sign-in, on sign-out,
+  /// and once at start-up, when Firebase has read the account saved on
+  /// the phone. Null means signed out.
+  Stream<AppUser?> authStateChanges();
 
   Future<AppUser> signIn({required String email, required String password});
 
@@ -33,11 +43,20 @@ class InMemoryAuthRepository implements AuthRepository {
   final Duration delay;
   final _passwords = <String, String>{};
   final _users = <String, AppUser>{};
-  AppUser? _current;
+  final _changes = StreamController<AppUser?>.broadcast();
+  AppUser? _currentUser;
   int _nextId = 1;
 
   @override
-  AppUser? get currentUser => _current;
+  AppUser? get currentUser => _currentUser;
+
+  set _current(AppUser? user) {
+    _currentUser = user;
+    _changes.add(user);
+  }
+
+  @override
+  Stream<AppUser?> authStateChanges() => _changes.stream;
 
   @override
   Future<AppUser> signIn({
@@ -53,7 +72,8 @@ class InMemoryAuthRepository implements AuthRepository {
     if (_passwords[key] != password) {
       throw const ValidationException('The password is not correct.');
     }
-    return _current = user;
+    _current = user;
+    return user;
   }
 
   @override
@@ -76,19 +96,22 @@ class InMemoryAuthRepository implements AuthRepository {
     );
     _users[key] = user;
     _passwords[key] = password;
-    return _current = user;
+    _current = user;
+    return user;
   }
 
-  /// Stands in for Google sign-in until Firebase arrives in Milestone 2.
+  /// Stands in for Google sign-in in tests.
   @override
   Future<AppUser> signInWithGoogle() async {
     await Future<void>.delayed(delay);
-    return _current = AppUser(
+    final user = AppUser(
       id: 'google-demo',
       email: 'reader@example.com',
       displayName: 'Demo reader',
       createdAt: DateTime.now(),
     );
+    _current = user;
+    return user;
   }
 
   @override
@@ -106,5 +129,9 @@ class InMemoryAuthRepository implements AuthRepository {
   }
 }
 
+/// Firebase Authentication in the app. Tests replace it with
+/// `authRepositoryProvider.overrideWithValue(InMemoryAuthRepository())`.
 @Riverpod(keepAlive: true)
-AuthRepository authRepository(Ref ref) => InMemoryAuthRepository();
+AuthRepository authRepository(Ref ref) {
+  return FirebaseAuthRepository(FirebaseAuth.instance);
+}
