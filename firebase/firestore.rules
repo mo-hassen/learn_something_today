@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// Security rules for Cloud Firestore in learn-something-today-565.
+//
+// The app stores one thing: each signed-in reader's favourites, at
+//   users/{uid}/favourites/{favouriteId}
+// written by FirestoreFavouritesRepository.toMap with three fields:
+//   articleId (string), article (map), savedAt (timestamp).
+//
+// Test them against the emulator (see firebase/README.md):
+//   cd firebase && npm install && firebase emulators:exec --only firestore "npm test"
+// Publish them:
+//   cd firebase && firebase deploy --only firestore:rules
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isValidFavourite(data) {
+      return data.keys().hasOnly(['articleId', 'article', 'savedAt'])
+          && data.keys().hasAll(['articleId', 'article', 'savedAt'])
+          && data.articleId is string
+          && data.articleId.size() > 0
+          && data.articleId.size() <= 300
+          && data.article is map
+          && data.article.title is string
+          && data.article.fullText is string
+          // Firestore allows 1 MiB per document; an article is far less.
+          && data.article.fullText.size() <= 500000
+          && data.savedAt is timestamp;
+    }
+
+    match /users/{userId}/favourites/{favouriteId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+                            && isValidFavourite(request.resource.data);
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
