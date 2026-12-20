@@ -56,14 +56,17 @@ network fails.
 
 **`ArticleCache`** (new, drift)
 
-| Method |
-|---|
-| `Future<void> saveArticle(Article article)` |
-| `Future<Article?> findArticle(String id, ArticleLanguage language)` |
-| `Future<void> saveFeatured(DateTime date, ArticleLanguage language, Article article)` |
-| `Future<Article?> featuredFor(DateTime date, ArticleLanguage language)` |
-| `Future<void> saveFacts(DateTime date, ArticleLanguage language, List<OnThisDayFact> facts)` |
-| `Future<List<OnThisDayFact>?> factsFor(DateTime date, ArticleLanguage language)` |
+`requested` is the language the reader asked for, which differs from the
+article's language for a fallback.
+
+| Method | Real implementation |
+|---|---|
+| `Future<void> saveArticle(Article article, ArticleLanguage requested)` | `DriftArticleCache` |
+| `Future<Article?> findArticle(String id, ArticleLanguage requested)` | same |
+| `Future<void> saveFeatured(DateTime date, ArticleLanguage requested, Article article)` | same |
+| `Future<Article?> featuredFor(DateTime date, ArticleLanguage requested)` | same |
+| `Future<void> saveFacts(DateTime date, ArticleLanguage requested, List<OnThisDayFact> facts)` | same |
+| `Future<List<OnThisDayFact>?> factsFor(DateTime date, ArticleLanguage requested)` | same |
 
 **`FavouritesRepository`** (unchanged)
 
