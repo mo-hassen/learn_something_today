@@ -141,7 +141,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             ref.read(authProvider.notifier).signInWithGoogle,
                           ),
                     icon: const Icon(Icons.login),
-                    label: const Text('Continue with Google (demo)'),
+                    label: const Text('Continue with Google'),
                   ),
                   const SizedBox(height: 12),
                   TextButton(

@@ -1,13 +1,16 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/network/app_exception.dart';
 import '../domain/app_user.dart';
 import '../domain/credentials_validator.dart';
+import 'firebase_auth_repository.dart';
 
 part 'auth_repository.g.dart';
 
-/// Where accounts live. Milestone 2 adds a Firebase Auth implementation;
-/// the sign-in screen and the notifier above it do not change.
+/// Where accounts live. The app uses [FirebaseAuthRepository]; tests use
+/// [InMemoryAuthRepository]. The sign-in screen and the notifier above
+/// it are the same for both.
 ///
 /// Methods throw a [ValidationException] when the input is rejected.
 abstract interface class AuthRepository {
@@ -106,5 +109,9 @@ class InMemoryAuthRepository implements AuthRepository {
   }
 }
 
+/// Firebase Authentication in the app. Tests replace it with
+/// `authRepositoryProvider.overrideWithValue(InMemoryAuthRepository())`.
 @Riverpod(keepAlive: true)
-AuthRepository authRepository(Ref ref) => InMemoryAuthRepository();
+AuthRepository authRepository(Ref ref) {
+  return FirebaseAuthRepository(FirebaseAuth.instance);
+}

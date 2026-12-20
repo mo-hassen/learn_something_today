@@ -5,6 +5,7 @@ import 'package:learn_something_today/core/network/app_exception.dart';
 import 'package:learn_something_today/features/ai/data/ai_notifiers.dart';
 import 'package:learn_something_today/features/ai/data/ai_repository.dart';
 import 'package:learn_something_today/features/ai/domain/quiz.dart';
+import 'package:learn_something_today/features/auth/data/auth_repository.dart';
 
 import '../../helpers.dart';
 
@@ -111,6 +112,11 @@ void main() {
         overrides: [
           aiRepositoryProvider.overrideWithValue(
             StubAiRepository(delay: Duration.zero),
+          ),
+          // The quiz results record the signed-in reader; the app asks
+          // Firebase, the test an in-memory account store.
+          authRepositoryProvider.overrideWithValue(
+            InMemoryAuthRepository(delay: Duration.zero),
           ),
         ],
       );

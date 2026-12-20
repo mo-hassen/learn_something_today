@@ -106,7 +106,7 @@ void main() {
   testWidgets('the Google demo button signs in', (tester) async {
     await openSignIn(tester);
 
-    await tester.tap(find.text('Continue with Google (demo)'));
+    await tester.tap(find.text('Continue with Google'));
     await tester.pumpAndSettle();
 
     expect(containerOf(tester).read(authProvider)?.displayName, 'Demo reader');

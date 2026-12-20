@@ -8,13 +8,20 @@ part of 'auth_repository.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Firebase Authentication in the app. Tests replace it with
+/// `authRepositoryProvider.overrideWithValue(InMemoryAuthRepository())`.
 
 @ProviderFor(authRepository)
 final authRepositoryProvider = AuthRepositoryProvider._();
 
+/// Firebase Authentication in the app. Tests replace it with
+/// `authRepositoryProvider.overrideWithValue(InMemoryAuthRepository())`.
+
 final class AuthRepositoryProvider
     extends $FunctionalProvider<AuthRepository, AuthRepository, AuthRepository>
     with $Provider<AuthRepository> {
+  /// Firebase Authentication in the app. Tests replace it with
+  /// `authRepositoryProvider.overrideWithValue(InMemoryAuthRepository())`.
   AuthRepositoryProvider._()
     : super(
         from: null,
@@ -48,4 +55,4 @@ final class AuthRepositoryProvider
   }
 }
 
-String _$authRepositoryHash() => r'55eb01b1083506b664139fd57275a6c9f8b32412';
+String _$authRepositoryHash() => r'8222571bd56b7d4a99b21404b3e87bf94f4fe31c';
