@@ -11,6 +11,7 @@ import '../data/reading_aloud_notifier.dart';
 import '../domain/article.dart';
 import 'widgets/fallback_notice.dart';
 import 'widgets/language_toggle.dart';
+import 'widgets/offline_notice.dart';
 
 /// The full text of one article, in the language named by the route.
 class ArticleReaderScreen extends ConsumerWidget {
@@ -89,6 +90,10 @@ class _ArticleBody extends ConsumerWidget {
         const SizedBox(height: 16),
         if (article.isFallback) ...[
           const FallbackNotice(),
+          const SizedBox(height: 16),
+        ],
+        if (article.fromCache) ...[
+          const OfflineNotice(),
           const SizedBox(height: 16),
         ],
         Text(article.title, style: theme.textTheme.headlineMedium),
