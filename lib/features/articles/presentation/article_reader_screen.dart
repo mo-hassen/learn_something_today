@@ -35,7 +35,7 @@ class ArticleReaderScreen extends ConsumerWidget {
         ),
         actions: [
           if (article.value case final loaded?) ...[
-            const _ReadAloudButton(),
+            _ReadAloudButton(article: loaded),
             const _ShareButton(),
             _BookmarkButton(article: loaded),
           ],
@@ -121,7 +121,9 @@ class _ArticleBody extends ConsumerWidget {
 }
 
 class _ReadAloudButton extends ConsumerWidget {
-  const _ReadAloudButton();
+  const _ReadAloudButton({required this.article});
+
+  final Article article;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -129,7 +131,17 @@ class _ReadAloudButton extends ConsumerWidget {
     return IconButton(
       tooltip: reading ? 'Stop reading aloud' : 'Read aloud',
       icon: Icon(reading ? Icons.stop_circle_outlined : Icons.volume_up),
-      onPressed: ref.read(readingAloudProvider.notifier).toggle,
+      onPressed: () async {
+        final messenger = ScaffoldMessenger.of(context);
+        final problem = await ref
+            .read(readingAloudProvider.notifier)
+            .toggle(article);
+        if (problem != null) {
+          messenger
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(problem)));
+        }
+      },
     );
   }
 }
@@ -143,7 +155,7 @@ class _ReadingAloudBanner extends StatelessWidget {
       child: ListTile(
         leading: Icon(Icons.graphic_eq),
         title: Text('Reading aloud'),
-        subtitle: Text('Demo only: real speech is added in the next version.'),
+        subtitle: Text('Tap the stop button to end.'),
       ),
     );
   }
