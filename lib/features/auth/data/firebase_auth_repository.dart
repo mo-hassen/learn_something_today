@@ -20,6 +20,11 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   AppUser? get currentUser => toDomain(_auth.currentUser);
 
+  /// Firebase keeps the account on the phone and signs the reader in
+  /// again at start-up; this stream says when that has happened.
+  @override
+  Stream<AppUser?> authStateChanges() => _auth.authStateChanges().map(toDomain);
+
   @override
   Future<AppUser> signIn({required String email, required String password}) {
     return guard(() async {
