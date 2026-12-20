@@ -85,8 +85,8 @@ class _FavouriteTile extends ConsumerWidget {
   }
 }
 
-/// Explains syncing: a guest is invited to sign in, a signed-in reader is
-/// told what is still to come.
+/// Explains where the favourites are kept: a guest is invited to sign in
+/// to sync them, a signed-in reader is told they are synced.
 class _SyncNotice extends ConsumerWidget {
   const _SyncNotice();
 
@@ -102,8 +102,12 @@ class _SyncNotice extends ConsumerWidget {
               ? 'Sign in to sync your favourites'
               : 'Signed in as ${user.email}',
         ),
-        subtitle: const Text(
-          'Syncing between your devices is added in the next version.',
+        subtitle: Text(
+          user == null
+              ? 'Your favourites are kept on this phone and can be read '
+                    'offline. Sign in to see them on your other devices too.'
+              : 'Your favourites are kept on this phone and synced to '
+                    'your account.',
         ),
         trailing: user == null
             ? TextButton(

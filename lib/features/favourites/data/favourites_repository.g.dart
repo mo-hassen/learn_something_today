@@ -8,14 +8,16 @@ part of 'favourites_repository.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The favourites in the app's database. Kept alive with the database it
-/// uses, for the whole run.
+/// The favourites on the phone (drift), synced with Firestore while a
+/// reader is signed in. It is built again when the reader signs in or
+/// out, and so is the list of favourites that watches it.
 
 @ProviderFor(favouritesRepository)
 final favouritesRepositoryProvider = FavouritesRepositoryProvider._();
 
-/// The favourites in the app's database. Kept alive with the database it
-/// uses, for the whole run.
+/// The favourites on the phone (drift), synced with Firestore while a
+/// reader is signed in. It is built again when the reader signs in or
+/// out, and so is the list of favourites that watches it.
 
 final class FavouritesRepositoryProvider
     extends
@@ -25,8 +27,9 @@ final class FavouritesRepositoryProvider
           FavouritesRepository
         >
     with $Provider<FavouritesRepository> {
-  /// The favourites in the app's database. Kept alive with the database it
-  /// uses, for the whole run.
+  /// The favourites on the phone (drift), synced with Firestore while a
+  /// reader is signed in. It is built again when the reader signs in or
+  /// out, and so is the list of favourites that watches it.
   FavouritesRepositoryProvider._()
     : super(
         from: null,
@@ -62,4 +65,4 @@ final class FavouritesRepositoryProvider
 }
 
 String _$favouritesRepositoryHash() =>
-    r'c487ffc954372c211b335ce0d409f011b5819edb';
+    r'04b1074d93c6c89199a4c7a76aea2f6eb0edb93a';
