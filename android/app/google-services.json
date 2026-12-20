@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "388552492381",
+    "project_id": "learn-something-today-565",
+    "storage_bucket": "learn-something-today-565.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:388552492381:android:c62fbc68b5d427e8f514b4",
+        "android_client_info": {
+          "package_name": "et.edu.aau.learnsomethingtoday"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFXJZtJUC3-WLLtGSPq6ADNPIjlecious"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
