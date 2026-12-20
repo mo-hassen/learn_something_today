@@ -13,6 +13,7 @@ import 'package:learn_something_today/features/ai/data/ai_repository.dart';
 import 'package:learn_something_today/features/ai/domain/quiz.dart';
 import 'package:learn_something_today/features/articles/data/articles_repository.dart';
 import 'package:learn_something_today/features/articles/data/read_aloud_service.dart';
+import 'package:learn_something_today/features/articles/data/share_service.dart';
 import 'package:learn_something_today/features/articles/domain/article.dart';
 import 'package:learn_something_today/features/articles/domain/on_this_day_fact.dart';
 import 'package:learn_something_today/features/auth/data/auth_repository.dart';
@@ -111,6 +112,20 @@ class FakeReadAloudService implements ReadAloudService {
   }
 }
 
+/// Opens no share sheet: records what it was asked to share.
+class FakeShareService implements ShareService {
+  FakeShareService({this.failing = false});
+
+  final bool failing;
+  final shared = <Article>[];
+
+  @override
+  Future<void> shareArticle(Article article) async {
+    if (failing) throw Exception('No share sheet.');
+    shared.add(article);
+  }
+}
+
 /// An AI service that always fails.
 class FailingAiRepository implements AiRepository {
   @override
@@ -152,6 +167,7 @@ Future<void> pumpApp(
   FavouritesRepository? favourites,
   SettingsRepository? settings,
   ReadAloudService? readAloud,
+  ShareService? share,
   DateTime? now,
   Size size = const Size(800, 1800),
   bool settle = true,
@@ -181,6 +197,7 @@ Future<void> pumpApp(
         readAloudServiceProvider.overrideWithValue(
           readAloud ?? FakeReadAloudService(),
         ),
+        shareServiceProvider.overrideWithValue(share ?? FakeShareService()),
         // The app keeps favourites in drift; widget tests keep them in
         // memory, so each test starts with none.
         favouritesRepositoryProvider.overrideWithValue(
