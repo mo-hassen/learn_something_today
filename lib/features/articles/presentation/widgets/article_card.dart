@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/article.dart';
 import 'fallback_notice.dart';
+import 'offline_notice.dart';
 
 /// A tappable summary of an article, used on the home screen.
 class ArticleCard extends StatelessWidget {
@@ -53,6 +54,10 @@ class ArticleCard extends StatelessWidget {
               if (article.isFallback) ...[
                 const SizedBox(height: 12),
                 const FallbackNotice(),
+              ],
+              if (article.fromCache) ...[
+                const SizedBox(height: 12),
+                const OfflineNotice(),
               ],
             ],
           ),
