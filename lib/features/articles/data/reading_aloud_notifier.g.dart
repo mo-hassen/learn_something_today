@@ -10,27 +10,24 @@ part of 'reading_aloud_notifier.dart';
 // ignore_for_file: type=lint, type=warning
 /// Whether the open article is being read aloud.
 ///
-/// In Milestone 1 this only holds the play/pause state that the reader
-/// screen shows. Milestone 2 puts a text-to-speech service behind it.
-/// The state is thrown away when the reader closes (auto-dispose), so
-/// speech never carries over to another article.
+/// The speech itself is done by the [ReadAloudService]. The state is
+/// thrown away when the reader closes (auto-dispose), and the speech
+/// stops with it, so it never carries over to another article.
 
 @ProviderFor(ReadingAloud)
 final readingAloudProvider = ReadingAloudProvider._();
 
 /// Whether the open article is being read aloud.
 ///
-/// In Milestone 1 this only holds the play/pause state that the reader
-/// screen shows. Milestone 2 puts a text-to-speech service behind it.
-/// The state is thrown away when the reader closes (auto-dispose), so
-/// speech never carries over to another article.
+/// The speech itself is done by the [ReadAloudService]. The state is
+/// thrown away when the reader closes (auto-dispose), and the speech
+/// stops with it, so it never carries over to another article.
 final class ReadingAloudProvider extends $NotifierProvider<ReadingAloud, bool> {
   /// Whether the open article is being read aloud.
   ///
-  /// In Milestone 1 this only holds the play/pause state that the reader
-  /// screen shows. Milestone 2 puts a text-to-speech service behind it.
-  /// The state is thrown away when the reader closes (auto-dispose), so
-  /// speech never carries over to another article.
+  /// The speech itself is done by the [ReadAloudService]. The state is
+  /// thrown away when the reader closes (auto-dispose), and the speech
+  /// stops with it, so it never carries over to another article.
   ReadingAloudProvider._()
     : super(
         from: null,
@@ -58,14 +55,13 @@ final class ReadingAloudProvider extends $NotifierProvider<ReadingAloud, bool> {
   }
 }
 
-String _$readingAloudHash() => r'204b2910fd69ae5a41f139581a86f5b460dd0593';
+String _$readingAloudHash() => r'1ed096df8caf1e22b287b127cab2c5942bd0c6ed';
 
 /// Whether the open article is being read aloud.
 ///
-/// In Milestone 1 this only holds the play/pause state that the reader
-/// screen shows. Milestone 2 puts a text-to-speech service behind it.
-/// The state is thrown away when the reader closes (auto-dispose), so
-/// speech never carries over to another article.
+/// The speech itself is done by the [ReadAloudService]. The state is
+/// thrown away when the reader closes (auto-dispose), and the speech
+/// stops with it, so it never carries over to another article.
 
 abstract class _$ReadingAloud extends $Notifier<bool> {
   bool build();

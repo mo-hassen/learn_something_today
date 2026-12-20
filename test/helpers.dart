@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import 'package:learn_something_today/core/time/now_provider.dart';
 import 'package:learn_something_today/features/ai/data/ai_repository.dart';
 import 'package:learn_something_today/features/ai/domain/quiz.dart';
 import 'package:learn_something_today/features/articles/data/articles_repository.dart';
+import 'package:learn_something_today/features/articles/data/read_aloud_service.dart';
 import 'package:learn_something_today/features/articles/domain/article.dart';
 import 'package:learn_something_today/features/articles/domain/on_this_day_fact.dart';
 import 'package:learn_something_today/features/auth/data/auth_repository.dart';
@@ -75,6 +78,39 @@ class FlakyArticlesRepository implements ArticlesRepository {
   }
 }
 
+/// Reads nothing aloud: records what it was asked to read, and keeps
+/// "speaking" until [stop] or [finish] is called.
+class FakeReadAloudService implements ReadAloudService {
+  FakeReadAloudService({this.voices = const {...ArticleLanguage.values}});
+
+  /// The languages this "phone" has a voice for.
+  final Set<ArticleLanguage> voices;
+  final spoken = <(List<String>, ArticleLanguage)>[];
+  Completer<void>? _speaking;
+
+  bool get isSpeaking => _speaking != null;
+
+  @override
+  Future<bool> hasVoiceFor(ArticleLanguage language) async =>
+      voices.contains(language);
+
+  @override
+  Future<void> speak(List<String> paragraphs, ArticleLanguage language) {
+    spoken.add((paragraphs, language));
+    _speaking = Completer<void>();
+    return _speaking!.future;
+  }
+
+  @override
+  Future<void> stop() async => finish();
+
+  /// The end of the text is reached.
+  void finish() {
+    _speaking?.complete();
+    _speaking = null;
+  }
+}
+
 /// An AI service that always fails.
 class FailingAiRepository implements AiRepository {
   @override
@@ -115,6 +151,7 @@ Future<void> pumpApp(
   AuthRepository? auth,
   FavouritesRepository? favourites,
   SettingsRepository? settings,
+  ReadAloudService? readAloud,
   DateTime? now,
   Size size = const Size(800, 1800),
   bool settle = true,
@@ -141,6 +178,9 @@ Future<void> pumpApp(
           ai ?? StubAiRepository(delay: Duration.zero),
         ),
         nowProvider.overrideWithValue(now ?? testClock),
+        readAloudServiceProvider.overrideWithValue(
+          readAloud ?? FakeReadAloudService(),
+        ),
         // The app keeps favourites in drift; widget tests keep them in
         // memory, so each test starts with none.
         favouritesRepositoryProvider.overrideWithValue(
