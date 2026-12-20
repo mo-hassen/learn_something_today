@@ -8,14 +8,14 @@ part of 'favourites_repository.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Kept alive on purpose: an in-memory repository that was disposed when no
-/// screen watched it would forget every favourite.
+/// The favourites in the app's database. Kept alive with the database it
+/// uses, for the whole run.
 
 @ProviderFor(favouritesRepository)
 final favouritesRepositoryProvider = FavouritesRepositoryProvider._();
 
-/// Kept alive on purpose: an in-memory repository that was disposed when no
-/// screen watched it would forget every favourite.
+/// The favourites in the app's database. Kept alive with the database it
+/// uses, for the whole run.
 
 final class FavouritesRepositoryProvider
     extends
@@ -25,8 +25,8 @@ final class FavouritesRepositoryProvider
           FavouritesRepository
         >
     with $Provider<FavouritesRepository> {
-  /// Kept alive on purpose: an in-memory repository that was disposed when no
-  /// screen watched it would forget every favourite.
+  /// The favourites in the app's database. Kept alive with the database it
+  /// uses, for the whole run.
   FavouritesRepositoryProvider._()
     : super(
         from: null,
@@ -62,4 +62,4 @@ final class FavouritesRepositoryProvider
 }
 
 String _$favouritesRepositoryHash() =>
-    r'75d5a1337eabc7a5ae35ca33271e9aa7b7e4f7c2';
+    r'c487ffc954372c211b335ce0d409f011b5819edb';
