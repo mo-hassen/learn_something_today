@@ -80,10 +80,12 @@ protected: a pull request needs one approval before it can be merged.
 
 | Member | Pull requests authored | Pull requests reviewed |
 |---|---|---|
-| Mohammed Hassen | #41, #45, #46, #47, #48, #60, #61 | #43, #49, #55, #58 |
+| Mohammed Hassen | #41, #45, #46, #47, #48, #60, #62 | #43, #49, #55, #58, #61 |
 | Sead Bushra | #42, #44, #49, #50, #51, #52, #59 | #41, #45, #47, #53, #56, #57 |
-| Nahom Solomon | #43, #53, #54, #55, #56 | #42, #44, #46, #48, #50, #59, #61 |
-| Melkamu Gatew | #57, #58 | #51, #52, #54, #60 |
+| Nahom Solomon | #43, #53, #54, #55, #56 | #42, #44, #46, #48, #50, #59, #62 |
+| Melkamu Gatew | #57, #58, #61 | #51, #52, #54, #60 |
+
+#61 (Melkamu) removed his old lab README from the project.
 
 **One self-merge.** #55 was approved by Mohammed and then merged by its own
 author, Nahom. Every other pull request was approved and merged by a
