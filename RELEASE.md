@@ -1,0 +1,78 @@
+# Release checklist — Learn Something Today
+
+*Checklist for final release submission (`et.edu.aau.learnsomethingtoday`). Verified against version `0.1.0+1` on 21 December 2026. `[x]` = already in place; `[ ]` = still to do or re-check before tagging.*
+
+## 1. Identity
+
+- [x] Android `applicationId` and iOS bundle ID set to `et.edu.aau.learnsomethingtoday` (`android/app/build.gradle.kts`, `ios/Runner.xcodeproj/project.pbxproj`)
+- [x] Version and build number set in `pubspec.yaml` (`0.1.0+1`; iOS/Android read it automatically)
+- [ ] Bump version and build number for the final release (e.g. `1.0.0+2`)
+- [ ] Align `ApiConfig.userAgent` version (`LearnSomethingToday/0.2` in `lib/core/network/api_config.dart`) with `pubspec.yaml`
+- [ ] Change Android `android:label` from `learn_something_today` to `Learn Something Today` (`android/app/src/main/AndroidManifest.xml`; iOS `CFBundleDisplayName` is already set)
+- [ ] Replace default Flutter launcher icon (`android/app/src/main/res/mipmap-*`, `ios/Runner/Assets.xcassets/AppIcon.appiconset`)
+- [ ] Replace default Flutter splash screen (`android/app/src/main/res/drawable*/launch_background.xml`, `ios/Runner/Base.lproj/LaunchScreen.storyboard`)
+
+## 2. Configuration
+
+- [ ] Add `development` (Firebase emulators) and `production` (live endpoints) build flavours — *none configured yet*
+- [x] Production API endpoints use HTTPS (`https://en.wikipedia.org` and `https://am.wikipedia.org`: `/api/rest_v1/feed/featured/…`, `/api/rest_v1/feed/onthisday/events/…`, `/w/api.php`, `/w/rest.php/v1/search/page`)
+- [x] Firebase project configured as `learn-something-today-565` (Spark plan, Auth e-mail/password + Cloud Firestore; `firebase/.firebaserc`, `lib/core/firebase/firebase_options.dart`)
+- [x] Emulator switch (`--dart-define=USE_FIREBASE_EMULATOR=true`) defaults to `false` (`lib/core/firebase/firebase_bootstrap.dart`)
+- [x] HTTP request logs in `lib/core/network/dio_provider.dart` run only when `kDebugMode` is true
+- [ ] Remove or guard `debugPrint` calls in release builds if not wanted (e.g. `lib/features/favourites/data/synced_favourites_repository.dart`)
+- [x] No API secrets or `.env` keys committed in the repository (Firebase client config identifies the project; access is enforced by security rules)
+- [x] Firestore rules tests exist in `firebase/test/rules.test.js` (9 tests covering owner access, unauthenticated denial, cross-user denial, schema/size validation, encoded `/` IDs)
+- [ ] Run `cd firebase && firebase emulators:exec --only firestore "npm test"` and confirm all rules tests pass
+- [ ] Deploy and confirm live rules in Firebase Console match `firebase/firestore.rules` (`firebase deploy --only firestore:rules`)
+- [ ] Confirm `firebase/firestore.rules` is the only active rule set and no test-mode rules remain
+- [ ] Decide final status of Milestone 2 placeholders before release: Google Sign-In (`firebase_auth_repository.dart`), AI service (`StubAiRepository`), and daily article reminder switch (`settings_screen.dart`)
+
+## 3. Quality
+
+- [x] Run `flutter analyze --fatal-infos` and confirm zero issues
+- [ ] Run `flutter test --coverage` and confirm all unit/widget tests pass with ≥ 60 % line coverage
+- [ ] Run `flutter test integration_test -d <device-id>` on a physical phone or emulator (note: clears local preferences and favourites on the test device)
+- [x] Automated accessibility tests pass on all 7 screens (`flutter test test/accessibility_test.dart`: `14/14` passed at `360 × 800`, 200 % text scale)
+- [x] Manual accessibility audit recorded in `ACCESSIBILITY.md` (Samsung SM-A556E, Android 17 / API 37)
+- [ ] Fix open issues from `ACCESSIBILITY.md` (Home `ArticleCard` notice order and chip focus grouping, Settings slider duplicate announcement, button/toggle padding at 200 % font scale) and re-check with TalkBack
+- [ ] Check remaining screens (`Search`, `Favourites`, `Settings`, `AI tools`, `Sign-in`) thoroughly with TalkBack and largest font
+- [ ] Verify both light and dark themes — *only `AppTheme.light` exists today (`lib/app.dart`, `lib/core/theme/app_theme.dart`)*
+- [ ] Verify both content languages: **Amharic (`am`)** and **English (`en`)**, including English fallback notice when no Amharic article exists and English `"On This Day"` notice
+- [ ] Verify interface localization if adding Amharic UI strings (UI is currently English-only)
+- [ ] Verify offline mode: previously opened articles and saved favourites open offline with `"You are offline"`, and Search shows a clear error when offline
+- [ ] Verify Text-to-Speech (`flutter_tts`) warning when no Amharic voice is installed, and Share sheet (`share_plus`) output
+- [ ] Verify refused/missing runtime permissions: *none requested today (`INTERNET`, `ACCESS_NETWORK_STATE`, `READ_GSERVICES`, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` only)*; if `POST_NOTIFICATIONS` is added for daily reminders, test denial and re-grant
+- [ ] Verify minimum supported Android version (API 24 / Android 7.0) and target SDK build cleanly
+
+## 4. Build
+
+- [x] Keystore patterns (`key.properties`, `**/*.keystore`, `**/*.jks`) are already excluded in `android/.gitignore`
+- [ ] Create a release upload keystore and configure `signingConfigs.release` in `android/app/build.gradle.kts` (currently signed with debug keys)
+- [ ] Back up the keystore and passwords securely outside the repository (at least two team members / password manager)
+- [ ] Build with obfuscation and keep debug symbols outside Git:
+  `flutter build apk --release --obfuscate --split-debug-info=build/symbols`
+- [ ] Archive `build/symbols` for the exact release version so obfuscated stack traces can be symbolicated later
+- [ ] Check APK size (e.g. `flutter build apk --release --analyze-size` or `--split-per-abi`) and verify no unexpected assets/packages bloat it
+- [ ] Install and smoke-test the **release** APK (not debug) on a physical phone: sign up, save/sync favourite, switch AM/EN, offline open, TTS, share
+
+## 5. Privacy
+
+- [x] `PRIVACY.md` written in plain language with team contact (`mohammedhassen1829@gmail.com`) and 7-day deletion process
+- [x] Data-safety table in `PRIVACY.md` covers all outgoing data (Firebase Auth, Firestore `users/{uid}/favourites`, Wikipedia APIs, Share sheet, TTS) and all local-only stores (`shared_preferences`, 4 SQLite tables, in-memory AI stub)
+- [x] Permissions table in `PRIVACY.md` matches the merged Android manifest and `ios/Runner/Info.plist`
+- [ ] Re-verify `PRIVACY.md` after any final-submission changes (real AI provider, Google Sign-In, `POST_NOTIFICATIONS`, in-app account deletion, sign-out clearing local data, cache clearing, or rendered images)
+
+## 6. Distribution
+
+- [ ] Decide distribution channel (direct signed APK attached to the GitHub release for the `final` tag, or Play Store internal testing track)
+- [ ] Write short tester installation steps alongside the release (download APK, allow *"Install unknown apps"* for the browser/files app, install, optional note on installing an Amharic TTS voice in Android settings for read aloud)
+- [ ] Confirm testers know what works without an account (guest reading, offline cache, local favourites) and how to sign up for cross-device sync
+- [ ] Verify the distributed APK checksum (SHA-256) matches the file built from the tagged commit
+
+## 7. After release
+
+- [ ] Tag the release commit in Git (e.g. `git tag -a final -m "Final release"` and `git push origin final`) and attach the signed APK to the GitHub Release
+- [ ] Monitor crash reports and ANRs (Play Console / Firebase Crashlytics if added, or manual logcat/tester reports)
+- [ ] Collect tester feedback (including `USER_TEST.md` findings) and log follow-up issues
+- [ ] Monitor Firebase Spark-plan quotas (Auth users, Firestore reads/writes) in the Firebase Console during grading/demo
+- [ ] Confirm `README.md`, `AI_USAGE.md`, `PRIVACY.md`, `ACCESSIBILITY.md`, and `RELEASE.md` match the tagged commit
