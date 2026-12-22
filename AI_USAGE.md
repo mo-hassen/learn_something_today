@@ -1,6 +1,6 @@
 # AI usage disclosure
 
-Milestone 1. Updated for every milestone and for the final submission.
+Milestones 1 and 2. Updated for every milestone and for the final submission. The Milestone 2 entries are in the section **Milestone 2** below.
 
 ## Tools used
 
@@ -70,20 +70,96 @@ On the final `main`, `flutter analyze --fatal-infos` reports no issues and all 1
 | `test/features/ai/ai_tools_screen_test.dart` (11 widget) | Melkamu | 2 | Wrote the consent flow tests and the quiz interaction tests; designed the test for the disclosure label | Suggested the `RadioListTile` selection test pattern and the async quiz-loading test; Melkamu adjusted the score expectations | PR #37: reviewed and merged |
 | `MILESTONE.md`, this file | Mohammed | 2 | Wrote the structure and the pull-request table from the GitHub history; filled in the self-score | Helped organise the sections and word some descriptions; Mohammed checked everything against the code and the merge history | Read by the group before tagging |
 
+## Milestone 2
+
+| Tool | Version / model | Used for |
+|---|---|---|
+| Kiro (AI coding agent in the Kiro IDE) | Claude Opus | Drafting the Milestone 2 code and tests step by step, checking the Wikipedia endpoints, running `flutter analyze`, `flutter test`, the rules tests and the app on a phone, splitting the work into the 21 steps, and drafting `README.md`, `docs/milestone-2-plan.md`, `docs/checklist-facts.md`, `MILESTONE.md` and this section |
+| ChatGPT | Web / Desktop | Explaining Firebase, drift and Riverpod behaviour and error messages, reviewing architecture decisions, writing some code, and polishing the wording of documents |
+| Claude Desktop | Desktop app | Auditing the codebase while we wrote `PRIVACY.md` and `RELEASE.md`, checking `README.md` against the code, inspecting the `ACCESSIBILITY.md` findings (`uiautomator` dumps and 200 % font checks on the SM-A556E), writing some code, and reviewing the step 21 documents |
+
+Each row's AI-use level follows the legend at the top of this file and
+was set by the member who authored the step. **Level 3**: an AI tool
+drafted the code and the member reviewed, tested and adapted it.
+**Level 2**: the member wrote most of the code and an AI tool (Kiro,
+ChatGPT or Claude Desktop) suggested parts; "What we changed" says what
+the member wrote. Each step was one pull request: its author applied it,
+read it line by line, ran `flutter analyze --fatal-infos` and
+`flutter test` before pushing, and another member reviewed and merged it.
+
+| File / function | Member (PR) | AI-use level | What the tool produced | What we changed | How we verified it |
+|---|---|---|---|---|---|
+| `docs/milestone-2-plan.md` | Sead (#42) | 3 | Claude Desktop and the group: the plan (data source per story, interfaces, owners, steps) | The group moved the plan, the settings storage and the reviews of steps 1–10 from Melkamu to the other three members when he was not available | Read by the group; the interfaces match the code |
+| Package rename, `firebase.json`, `lib/core/firebase/firebase_options.dart`, `android/…`, `pubspec.yaml` | Mohammed (#41) | 2 | Kiro suggested the rename to `et.edu.aau.learnsomethingtoday`, the packages and their versions | Mohammed created the Firebase project, enabled e-mail sign-in, created Firestore in production mode, chose the package name and ran `flutterfire configure` | Debug APK built; app ran on an SM A556E |
+| `lib/core/firebase/firebase_bootstrap.dart`, `lib/main.dart` | Nahom (#43) | 2 | Kiro suggested parts of the Firebase start-up and the emulator switch, after the week 10 starter | Nahom wrote some of it by hand | `test/core/firebase_bootstrap_test.dart`; "FirebaseApp initialization successful" in the phone log |
+| `lib/core/storage/shared_preferences_provider.dart`, `lib/features/settings/data/settings_repository.dart` | Sead (#44) | 3 | Kiro: `SharedPrefsSettingsRepository` and the provider opened in `main.dart` | Applied and read; no changes | `shared_prefs_settings_repository_test.dart` (restart simulated); language and text size kept after closing the app on a phone |
+| `lib/features/articles/data/dto/wikipedia_dto.dart`, `wikipedia_title.dart` | Mohammed (#45) | 3 | Kiro: the DTOs, the mapping, the paragraph parser and the article-id rule, built from real Wikipedia answers | Applied and read; no changes | `wikipedia_dto_test.dart` |
+| `lib/core/network/api_config.dart`, `dio_provider.dart`, `app_exception.dart` (`fromDio`) | Mohammed (#46) | 2 | Kiro, Claude Desktop and ChatGPT suggested parts; Mohammed wrote the rest: the dio client, the User-Agent, the timeouts and the error mapping | Gave the contact e-mail for the User-Agent | `network_test.dart` |
+| `lib/features/articles/data/wikipedia_articles_repository.dart` | Mohammed (#47) | 3 | Kiro: the REST repository with the Amharic → English fallback | Applied and read; no changes | `wikipedia_articles_repository_test.dart` with `FakeHttpAdapter`; one run against the real Wikipedia |
+| `articles_repository.dart` (provider), `retry_policy.dart`, `home_screen.dart`, `fallback_notice.dart`, `routes.dart`, `AndroidManifest.xml` | Mohammed (#48) | 3 | Kiro: the switch to Wikipedia, the retry rule, the events notice, encoded ids and the INTERNET permission | Applied and read; checked the live feed in Amharic and English on the phone | `wikipedia_wiring_test.dart`, `retry_policy_test.dart`; real articles on the SM A556E |
+| `lib/core/database/app_database.dart` | Sead (#49) | 2 | Kiro and ChatGPT suggested parts of the drift database and its four tables | Sead wrote some of it by hand | `app_database_test.dart` (file closed and opened again) |
+| `lib/features/articles/data/article_cache.dart`, `cached_articles_repository.dart` | Sead (#50) | 3 | Kiro: the offline cache | Applied and read; no changes | `article_cache_test.dart`, `cached_articles_repository_test.dart`; an opened article read again in airplane mode |
+| `lib/features/articles/presentation/widgets/offline_notice.dart` | Sead (#51) | 2 | ChatGPT suggested parts of the offline notice | Sead wrote some of it by hand | `offline_notice_test.dart` |
+| `lib/features/favourites/data/drift_favourites_repository.dart` | Sead (#52) | 3 | Kiro: favourites in drift | Applied and read; no changes | `drift_favourites_repository_test.dart` (restart); a favourite still there after closing the app |
+| `lib/features/auth/data/firebase_auth_repository.dart` | Nahom (#53) | 2 | Kiro suggested parts of the Firebase Auth repository and its error mapping | Nahom wrote some of it by hand | `firebase_auth_repository_test.dart` (firebase_auth_mocks, mocktail); account created on the phone and seen in the Firebase console |
+| `lib/features/auth/data/auth_notifier.dart`, `auth_repository.dart` (`authStateChanges`) | Nahom (#54) | 3 | Kiro: staying signed in after a restart | Applied and read; no changes | `auth_state_test.dart`; still signed in after reopening the app |
+| `lib/features/favourites/data/firestore_favourites_repository.dart`, `firebase/` (rules and rules tests) | Nahom (#55) | 3 | Kiro: the Firestore repository, the security rules and their tests | Applied and read; no changes. Mohammed published the tested rules to the project on 22 December | `firestore_favourites_repository_test.dart`; 9 rules tests on the emulator |
+| `lib/core/firebase/firebase_providers.dart`, `synced_favourites_repository.dart`, `favourites_screen.dart` | Nahom (#56) | 2 | Kiro suggested parts of the sync between drift and Firestore | Nahom wrote some of it by hand | `synced_favourites_repository_test.dart`, `favourites_states_test.dart`; the same favourites on two phones |
+| `lib/features/articles/data/read_aloud_service.dart`, `reading_aloud_notifier.dart` | Melkamu (#57) | 3 | Kiro: text-to-speech | Applied and read; no changes | `read_aloud_test.dart`; reads aloud in English on the phone, says so when there is no Amharic voice |
+| `lib/features/articles/data/share_service.dart` | Melkamu (#58) | 2 | Kiro, ChatGPT and Claude Desktop suggested parts of the share sheet | Melkamu wrote some of it by hand | `share_service_test.dart`, `article_reader_test.dart`; share sheet opened on the phone |
+| `test/flows/main_flows_test.dart`, `integration_test/app_test.dart` | Sead (#59) | 3 | Kiro: the flow tests and the integration test | Applied and read; no changes | Passed in `flutter test` and on the SM A556E |
+| `README.md`, `docs/checklist-facts.md`, `test/accessibility_test.dart` | Mohammed (#60) | 3 | Kiro: the setup steps, the facts sheet and the guideline tests | README: added the integration test's warning that it clears the device's data, the "Not yet in this version" section, the Google button wording and the emulator host line; facts sheet: the source line | README followed on a clean clone; `test/accessibility_test.dart` (14/14) |
+| `PRIVACY.md`, `RELEASE.md`, `ACCESSIBILITY.md` | Mohammed and the group (#60) | 2 | Claude Desktop: drafts from an audit of the codebase; Kiro: the templates and the facts sheet | Mohammed did the TalkBack and 200 % font audit on the phone and chose what to keep | Mohammed checked them line by line against the code, the merged manifest and `firebase/firestore.rules` |
+| `MILESTONE.md`, `tool/coverage_summary.py`, this section | Mohammed (#61) | 3 | Kiro: the report, the coverage script and this section | Mohammed filled in the pull-request table with the group, corrected the dates and the user-story results from our phone tests, and added the other tools | Checked against the GitHub history and the code |
+
+### Problems found in AI output (Milestone 2)
+
+- **The wrong language link.** The first version asked Wikipedia for the
+  link to the other language of the page, not to the language the reader
+  wanted, so Lalibela stayed in English in Amharic mode. The fake server
+  in the tests sent every link, so the tests passed; one run against the
+  real Wikipedia showed it. The fake now sends only the link asked for.
+- **A prerelease code generator.** Adding the newest drift made pub switch
+  `freezed` and `riverpod_generator` to `-dev` versions without saying so.
+  drift is now pinned below 2.32.
+- **A release build without internet.** The INTERNET permission was only
+  in the debug manifest; a release build could not have reached Wikipedia
+  or Firebase.
+- **Tests that hung.** A widget test awaited real futures on the fake
+  clock of `testWidgets` and stopped after 10 minutes; fixed with
+  `tester.runAsync`.
+- **A committed analyser warning.** One step was committed with an
+  `if` without braces; the check script now refuses to continue.
+- **Firestore ids.** Wikipedia titles can contain `/` (`AC/DC`), which a
+  Firestore document id cannot; the ids are now encoded, and the rules
+  test covers it.
+- **Rules not published.** The tested rules were only in the repository;
+  the project still ran the rules typed into the console by hand, which
+  rejected encoded ids. We found it while writing `MILESTONE.md` and
+  published the tested rules.
+- **A wrong claim in the README draft.** It said the Google button was
+  disabled; it can be tapped and says Google sign-in comes later. Mohammed
+  corrected it.
+
 ## What the group did without an assistant
+
+**Milestone 1**
 
 - Chose the app idea, the users, the data sources and the member roles, and decided the scope for Milestone 1.
 - Designed the data model, the repository interfaces and the screen flow on paper before writing code.
-- Wrote all domain logic (validation rules, language fallback, quiz scoring, article parsing) by hand.
-- Wrote most unit tests by hand; used the assistant mainly for widget-test boilerplate (`pumpWidget`, `ProviderScope` overrides).
-- Ran the checks ourselves in the terminal: `flutter analyze --fatal-infos` before committing steps, `flutter test` on Mohammed's steps, and both commands on the final `main` before tagging.
-- Ran the work as 36 pull requests from our own GitHub accounts: each author applied, committed and pushed their own steps, and each reviewer read the change, commented and merged.
-- Sorted out the integration problems ourselves:
-  - a step copied with PowerShell instead of Git Bash;
-  - steps started before the previous pull request was merged;
-  - pushes that failed because of the network;
-  - the decision to revert the stack in #28 and redo the steps under their real authors.
-- Found and fixed six bugs in the codebase (see below), including bugs in AI-suggested code.
+- Wrote much of the domain logic (validation rules, language fallback, quiz scoring) by hand.
+- Wrote many unit tests by hand; used the assistant mainly for widget-test boilerplate (`pumpWidget`, `ProviderScope` overrides).
+- Ran the work as 36 pull requests from our own GitHub accounts, and decided to revert the stack in #28 and redo the steps under their real authors.
+- Found and fixed six bugs in the codebase (see "Problems found and fixed"), including bugs in AI-suggested code.
+
+**Milestone 2**
+
+- Created the Firebase project on the Spark plan, turned on e-mail sign-in and Firestore, and published the security rules.
+- Turned on branch protection for `main`.
+- Applied, committed and pushed every step from our own GitHub accounts, and reviewed and merged each other's pull requests.
+- Sorted out our own Git and setup problems: a step copied in PowerShell instead of Git Bash and into the wrong folder, a stray file and a deleted README in one commit, a push that failed because of the network, and a step that had to wait for the previous merge.
+- Tested the app on phones: the live Wikipedia feed in both languages, offline reading, favourites and settings after a restart, sign-in, sync on two phones, read aloud and share.
+- Did the TalkBack and 200 % font audit for `ACCESSIBILITY.md`.
 
 ## Problems found and fixed
 
@@ -108,3 +184,14 @@ Each member completes their own row. The files listed are the ones each member a
 | Melkamu Gatew | `lib/features/settings`, `lib/features/ai`, `test/helpers.dart`, `test/features/ai`, `test/features/settings`; reviewed route constants, articles providers, sign-in screen, article tests | yes | |
 
 Date: 2026-11-28
+
+**Milestone 2.** Each member checks their row, answers and signs.
+
+| Name | I wrote or reviewed and can explain these files (Milestone 2) | I entered no passwords, keys or personal data into an AI tool (yes / no) | Signature |
+|---|---|---|---|
+| Mohammed Hassen | Authored: package rename and Firebase config, `lib/features/articles/data/dto/`, `wikipedia_title.dart`, `lib/core/network/` (`api_config`, `dio_provider`, `app_exception.fromDio`, `retry_policy`), `wikipedia_articles_repository.dart`, the provider switch to Wikipedia, `README.md`, `RELEASE.md`, `PRIVACY.md`, `ACCESSIBILITY.md`, `docs/checklist-facts.md`, `test/accessibility_test.dart`, `MILESTONE.md`, this file. Reviewed: Firebase bootstrap, drift database, Firestore favourites and rules, share sheet |yes | |
+| Sead Bushra | Authored: `docs/milestone-2-plan.md`, `shared_preferences` settings, `lib/core/database/`, `article_cache.dart`, `cached_articles_repository.dart`, `offline_notice.dart`, `drift_favourites_repository.dart`, `test/flows/`, `integration_test/`. Reviewed: package setup, DTOs, Wikipedia repository, Firebase Auth, favourites sync, text-to-speech | yes| |
+| Nahom Solomon | Authored: `lib/core/firebase/` (bootstrap, providers), `firebase_auth_repository.dart`, `authStateChanges` and the auth notifier, `firestore_favourites_repository.dart`, `firebase/` (rules and rules tests), `synced_favourites_repository.dart`. Reviewed: the plan, settings storage, dio client, the switch to Wikipedia, offline cache, flow tests, the Milestone 2 report | yes| |
+| Melkamu Gatew | Authored: `read_aloud_service.dart`, `reading_aloud_notifier.dart`, `share_service.dart`. Reviewed: offline notice, favourites in drift, staying signed in, README and checklists | yes| |
+
+Date (Milestone 2): 2026-12-22
