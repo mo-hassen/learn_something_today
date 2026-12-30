@@ -103,12 +103,14 @@ computer's address: `--dart-define=DEV_HOST=192.168.1.20`.
 | English fallback | In Amharic, an article with no Amharic version is shown in English with a notice. |
 | Offline reading (drift) | Open an article, then turn on airplane mode and open it again: it is shown with "You are offline". |
 | Favourites kept after a restart (drift) | Tap the bookmark in an article, close the app completely, open it again: it is in **Favourites**. |
+| Your data | **Settings → Clear saved articles** (favourites stay); signed in: **Sign out** (the account's favourites leave the phone and come back at sign-in) and **Delete my account** (account and its favourites, after a confirmation). |
 | Settings kept after a restart (shared_preferences) | Change the language or text size in **Settings**, close and reopen the app. |
-| Sign-in (Firebase Auth) | **Settings → Sign in → Create a new account** with any e-mail address and at least a 6-character password. |
+| Sign-in (Firebase Auth) | **Settings → Sign in → Create a new account** with any e-mail address and at least a 6-character password, or **Continue with Google** (see below). |
 | Sync (Cloud Firestore) | Signed in, save an article; sign in with the same account on another phone: it appears there. |
 | Read aloud | The speaker button in an article. Amharic needs an Amharic voice installed in the phone's text-to-speech settings; otherwise the app says so. |
 | Share | The share button in an article opens the phone's share sheet. |
 | AI tools (Google Gemini) | In an article, **AI tools**: read the notice and tap **I agree**, then **Simplify** or **Quiz me**. Only the article is sent, to our server `ai-worker/` and from there to Gemini (see `AI_FEATURE.md`). |
+| Daily reminder (notifications) | **Settings → Daily article reminder**. The app asks for notifications only then; tap **Reminder time** to choose when. Refuse once (the switch stays off and says to choose Allow) and twice (**Open app settings**). |
 | Articles near me (location) | **Home → Articles near me → Find articles near me**. The app asks for approximate location only then. Try each answer: allow, refuse (Try again asks again), refuse for good (Open app settings), and location switched off (Open location settings). |
 
 ### Release build (signed)
@@ -123,17 +125,22 @@ flutter build apk --release --flavor production --obfuscate --split-debug-info=b
 # build/app/outputs/flutter-apk/app-production-release.apk
 ```
 
-### Release build (signed)
+### Google sign-in on another computer
 
-Release builds are signed with the key named in `android/key.properties`,
-which is never committed; copy `android/key.properties.example` and see
-`RELEASE.md` for how to make the key. Without that file the release build
-is signed with the debug key, which is enough to try it:
+Google only lets builds signed with a registered key use **Continue with
+Google**. The release key and the debug key of the computer the group
+builds on are registered. A build on another computer (for example a TA's)
+shows "Google sign-in is not set up for this build of the app"; e-mail and
+password sign-in works everywhere. To make it work on your computer, a
+member with access to the Firebase project adds your debug key's SHA-1:
 
 ```bash
-flutter build apk --release --flavor production --obfuscate --split-debug-info=build/symbols
-# build/app/outputs/flutter-apk/app-production-release.apk
+keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
+# Firebase console → Project settings → Android app → Add fingerprint → paste the SHA1 line
 ```
+
+The development flavour (`.dev`) never offers working Google sign-in:
+its demo Firebase project has no Google client.
 
 ### Integration test (on a phone or emulator)
 
@@ -159,8 +166,6 @@ firebase emulators:exec --only firestore --project demo-wikidaily "npm test"
 
 ### Not yet in this version
 
-- **Google Sign-In:** the button is shown on the sign-in screen; tapping it says it comes in the final version. Use e-mail and password for now.
-- **Daily article reminder:** The switch saves your choice locally, but notifications are not implemented yet.
 - **Offline search:** Previously opened articles and favourites work offline; search requires internet.
 
 ### If something goes wrong

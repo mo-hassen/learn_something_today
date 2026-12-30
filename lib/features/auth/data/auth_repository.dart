@@ -7,6 +7,7 @@ import '../../../core/network/app_exception.dart';
 import '../domain/app_user.dart';
 import '../domain/credentials_validator.dart';
 import 'firebase_auth_repository.dart';
+import 'google_account_service.dart';
 
 part 'auth_repository.g.dart';
 
@@ -31,9 +32,17 @@ abstract interface class AuthRepository {
     String? displayName,
   });
 
-  Future<AppUser> signInWithGoogle();
+  /// Signs in with a Google account the reader picks. Null when they
+  /// closed the account chooser.
+  Future<AppUser?> signInWithGoogle();
 
   Future<void> signOut();
+
+  /// Deletes the signed-in account. [removeData] runs first, while the
+  /// account can still reach its data (the favourites in Firestore), and
+  /// the reader is signed out afterwards. Throws a [ValidationException]
+  /// when the last sign-in is too long ago: the reader must sign in again.
+  Future<void> deleteAccount({required Future<void> Function() removeData});
 }
 
 /// Keeps accounts in memory: they are lost when the app closes.
@@ -102,7 +111,7 @@ class InMemoryAuthRepository implements AuthRepository {
 
   /// Stands in for Google sign-in in tests.
   @override
-  Future<AppUser> signInWithGoogle() async {
+  Future<AppUser?> signInWithGoogle() async {
     await Future<void>.delayed(delay);
     final user = AppUser(
       id: 'google-demo',
@@ -116,6 +125,21 @@ class InMemoryAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async {
+    _current = null;
+  }
+
+  @override
+  Future<void> deleteAccount({
+    required Future<void> Function() removeData,
+  }) async {
+    await Future<void>.delayed(delay);
+    final user = _currentUser;
+    if (user == null) {
+      throw const ValidationException('You are not signed in.');
+    }
+    await removeData();
+    _users.remove(user.email);
+    _passwords.remove(user.email);
     _current = null;
   }
 
@@ -133,5 +157,8 @@ class InMemoryAuthRepository implements AuthRepository {
 /// `authRepositoryProvider.overrideWithValue(InMemoryAuthRepository())`.
 @Riverpod(keepAlive: true)
 AuthRepository authRepository(Ref ref) {
-  return FirebaseAuthRepository(ref.watch(firebaseAuthProvider));
+  return FirebaseAuthRepository(
+    ref.watch(firebaseAuthProvider),
+    google: ref.watch(googleAccountServiceProvider),
+  );
 }

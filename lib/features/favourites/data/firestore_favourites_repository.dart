@@ -44,6 +44,19 @@ class FirestoreFavouritesRepository implements FavouritesRepository {
         _favourites.doc(documentId(favourite.articleId)).set(toMap(favourite)),
   );
 
+  /// Removes every favourite of this reader from Firestore, before the
+  /// account is deleted. The security rules allow it only to the owner.
+  @override
+  Future<void> removeOwnedBy(String uid) => guard(() async {
+    if (uid != this.uid) return;
+    final snapshot = await _favourites.get();
+    final batch = _firestore.batch();
+    for (final doc in snapshot.docs) {
+      batch.delete(doc.reference);
+    }
+    await batch.commit();
+  });
+
   @override
   Future<void> remove(String articleId) =>
       guard(() => _favourites.doc(documentId(articleId)).delete());

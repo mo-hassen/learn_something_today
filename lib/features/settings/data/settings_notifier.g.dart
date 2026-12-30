@@ -52,7 +52,7 @@ final class SettingsProvider extends $NotifierProvider<Settings, AppSettings> {
   }
 }
 
-String _$settingsHash() => r'369098ba2ed2ac38718deef309c5c263ae94cd8b';
+String _$settingsHash() => r'9678de1935583b5b7ec948828052b6bed2a14b4c';
 
 /// The reader's preferences and the operations that change them.
 ///

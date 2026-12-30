@@ -143,6 +143,12 @@ class InMemoryArticlesRepository implements ArticlesRepository {
 /// client, with every answer kept in the drift database for offline
 /// reading. Tests replace it with
 /// `articlesRepositoryProvider.overrideWithValue(...)`.
+/// The articles kept on the phone for offline reading. Tests replace it
+/// with an [InMemoryArticleCache].
+@Riverpod(keepAlive: true)
+ArticleCache articleCache(Ref ref) =>
+    DriftArticleCache(ref.watch(appDatabaseProvider));
+
 @Riverpod(keepAlive: true)
 ArticlesRepository articlesRepository(Ref ref) {
   return CachedArticlesRepository(
@@ -150,6 +156,6 @@ ArticlesRepository articlesRepository(Ref ref) {
       ref.watch(dioProvider),
       wikipediaUrl: ref.watch(appConfigProvider).wikipediaUrl,
     ),
-    cache: DriftArticleCache(ref.watch(appDatabaseProvider)),
+    cache: ref.watch(articleCacheProvider),
   );
 }

@@ -41,6 +41,13 @@ class DriftFavouritesRepository implements FavouritesRepository {
     )..where((t) => t.articleId.equals(articleId))).go();
   }
 
+  @override
+  Future<void> removeOwnedBy(String uid) {
+    return (_db.delete(
+      _db.favouriteArticles,
+    )..where((t) => t.userId.equals(uid))).go();
+  }
+
   static Favourite toDomain(FavouriteRow r) => Favourite(
     id: r.id,
     articleId: r.articleId,

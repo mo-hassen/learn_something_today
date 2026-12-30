@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learn_something_today/app.dart';
 import 'package:learn_something_today/core/device/location_service.dart';
+import 'package:learn_something_today/core/device/reminder_service.dart';
 import 'package:learn_something_today/core/domain/article_language.dart';
 import 'package:learn_something_today/core/domain/geo_point.dart';
 import 'package:learn_something_today/core/network/app_exception.dart';
@@ -14,6 +15,7 @@ import 'package:learn_something_today/core/time/now_provider.dart';
 import 'package:learn_something_today/features/ai/data/ai_repository.dart';
 import 'package:learn_something_today/features/ai/data/ai_store.dart';
 import 'package:learn_something_today/features/ai/domain/quiz.dart';
+import 'package:learn_something_today/features/articles/data/article_cache.dart';
 import 'package:learn_something_today/features/articles/data/articles_repository.dart';
 import 'package:learn_something_today/features/articles/data/read_aloud_service.dart';
 import 'package:learn_something_today/features/articles/data/share_service.dart';
@@ -153,6 +155,38 @@ class FailingAiRepository implements AiRepository {
   }
 }
 
+/// A [ReminderService] that answers the permission request with
+/// [permission] and records what the app asked for.
+class FakeReminderService implements ReminderService {
+  FakeReminderService({this.permission = ReminderPermission.granted});
+
+  ReminderPermission permission;
+  int asked = 0;
+  int cancelled = 0;
+  int settingsOpened = 0;
+  final List<(int, int)> scheduled = [];
+
+  @override
+  Future<ReminderPermission> requestPermission() async {
+    asked++;
+    return permission;
+  }
+
+  @override
+  Future<void> scheduleDaily({required int hour, required int minute}) async {
+    scheduled.add((hour, minute));
+  }
+
+  @override
+  Future<void> cancel() async => cancelled++;
+
+  @override
+  Future<bool> openSettings() async {
+    settingsOpened++;
+    return true;
+  }
+}
+
 /// The middle of Addis Ababa.
 const addisAbaba = GeoPoint(9.0301, 38.7468);
 
@@ -231,6 +265,7 @@ Future<void> pumpApp(
   WidgetTester tester, {
   String initialLocation = Routes.home,
   ArticlesRepository? articles,
+  ArticleCache? articleCache,
   AiRepository? ai,
   AiStore? aiStore,
   AuthRepository? auth,
@@ -239,11 +274,13 @@ Future<void> pumpApp(
   ReadAloudService? readAloud,
   ShareService? share,
   LocationService? location,
+  ReminderService? reminder,
   NearbyRepository? nearby,
   DateTime? now,
   Size size = const Size(800, 1800),
   bool settle = true,
 }) async {
+  final favouriteStore = favourites ?? InMemoryFavouritesRepository();
   tester.view
     ..physicalSize = size
     ..devicePixelRatio = 1;
@@ -255,6 +292,9 @@ Future<void> pumpApp(
       overrides: <Override>[
         routerProvider.overrideWithValue(
           createRouter(initialLocation: initialLocation),
+        ),
+        articleCacheProvider.overrideWithValue(
+          articleCache ?? InMemoryArticleCache(),
         ),
         articlesRepositoryProvider.overrideWithValue(
           articles ?? InMemoryArticlesRepository(delay: Duration.zero),
@@ -272,6 +312,9 @@ Future<void> pumpApp(
         ),
         shareServiceProvider.overrideWithValue(share ?? FakeShareService()),
         // No test may reach the location plugin or Wikipedia's geosearch.
+        reminderServiceProvider.overrideWithValue(
+          reminder ?? FakeReminderService(),
+        ),
         locationServiceProvider.overrideWithValue(
           location ?? FakeLocationService(),
         ),
@@ -280,9 +323,9 @@ Future<void> pumpApp(
         ),
         // The app keeps favourites in drift; widget tests keep them in
         // memory, so each test starts with none.
-        favouritesRepositoryProvider.overrideWithValue(
-          favourites ?? InMemoryFavouritesRepository(),
-        ),
+        favouritesRepositoryProvider.overrideWithValue(favouriteStore),
+        localFavouritesProvider.overrideWithValue(favouriteStore),
+        remoteFavouritesProvider.overrideWithValue((_) => favouriteStore),
         // The app keeps settings in shared_preferences; widget tests keep
         // them in memory so that no test sees another test's settings.
         settingsRepositoryProvider.overrideWithValue(

@@ -28,6 +28,10 @@ Favourite favourite(String id, DateTime savedAt, {String? userId}) {
 
 /// A Firestore that cannot be reached.
 class UnreachableFavourites implements FavouritesRepository {
+  @override
+  Future<void> removeOwnedBy(String uid) =>
+      throw const NetworkException('No internet connection.');
+
   static const _offline = NetworkException('No connection.');
 
   @override

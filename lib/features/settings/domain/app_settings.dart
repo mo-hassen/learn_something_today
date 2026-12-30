@@ -13,12 +13,24 @@ abstract class AppSettings with _$AppSettings {
     /// Text size as a multiplier, between [minFontScale] and [maxFontScale].
     @Default(1.0) double fontScale,
     @Default(false) bool dailyNotification,
+
+    /// When the daily reminder comes, in minutes after midnight (08:00).
+    @Default(AppSettings.defaultReminderMinutes) int reminderMinutes,
   }) = _AppSettings;
 
   const AppSettings._();
 
   static const minFontScale = 0.8;
   static const maxFontScale = 1.6;
+  static const defaultReminderMinutes = 8 * 60;
+
+  int get reminderHour => reminderMinutes ~/ 60;
+  int get reminderMinute => reminderMinutes % 60;
+
+  /// `08:00`, the 24-hour clock used in Ethiopia's cities.
+  String get reminderLabel =>
+      '${reminderHour.toString().padLeft(2, '0')}:'
+      '${reminderMinute.toString().padLeft(2, '0')}';
 
   /// Keeps a text size inside the supported range.
   static double clampFontScale(double value) {

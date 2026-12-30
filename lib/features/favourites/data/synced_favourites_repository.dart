@@ -97,6 +97,15 @@ class SyncedFavouritesRepository implements FavouritesRepository {
     _send(remote.remove(articleId));
   }
 
+  /// Before the account is deleted: from Firestore first (that needs the
+  /// account), then from the phone. A failure stops before the phone's
+  /// copy is touched.
+  @override
+  Future<void> removeOwnedBy(String uid) async {
+    await remote.removeOwnedBy(uid);
+    await local.removeOwnedBy(uid);
+  }
+
   /// Lets a Firestore write finish in the background. A failure is
   /// logged; the next [loadAll] tries again.
   void _send(Future<void> write) {

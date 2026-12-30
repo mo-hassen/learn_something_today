@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 mixin _$AppSettings {
 
  ArticleLanguage get preferredLanguage;/// Text size as a multiplier, between [minFontScale] and [maxFontScale].
- double get fontScale; bool get dailyNotification;
+ double get fontScale; bool get dailyNotification;/// When the daily reminder comes, in minutes after midnight (08:00).
+ int get reminderMinutes;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +27,16 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.preferredLanguage, preferredLanguage) || other.preferredLanguage == preferredLanguage)&&(identical(other.fontScale, fontScale) || other.fontScale == fontScale)&&(identical(other.dailyNotification, dailyNotification) || other.dailyNotification == dailyNotification));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.preferredLanguage, preferredLanguage) || other.preferredLanguage == preferredLanguage)&&(identical(other.fontScale, fontScale) || other.fontScale == fontScale)&&(identical(other.dailyNotification, dailyNotification) || other.dailyNotification == dailyNotification)&&(identical(other.reminderMinutes, reminderMinutes) || other.reminderMinutes == reminderMinutes));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,preferredLanguage,fontScale,dailyNotification);
+int get hashCode => Object.hash(runtimeType,preferredLanguage,fontScale,dailyNotification,reminderMinutes);
 
 @override
 String toString() {
-  return 'AppSettings(preferredLanguage: $preferredLanguage, fontScale: $fontScale, dailyNotification: $dailyNotification)';
+  return 'AppSettings(preferredLanguage: $preferredLanguage, fontScale: $fontScale, dailyNotification: $dailyNotification, reminderMinutes: $reminderMinutes)';
 }
 
 
@@ -46,7 +47,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- ArticleLanguage preferredLanguage, double fontScale, bool dailyNotification
+ ArticleLanguage preferredLanguage, double fontScale, bool dailyNotification, int reminderMinutes
 });
 
 
@@ -63,12 +64,13 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? preferredLanguage = null,Object? fontScale = null,Object? dailyNotification = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? preferredLanguage = null,Object? fontScale = null,Object? dailyNotification = null,Object? reminderMinutes = null,}) {
   return _then(_self.copyWith(
 preferredLanguage: null == preferredLanguage ? _self.preferredLanguage : preferredLanguage // ignore: cast_nullable_to_non_nullable
 as ArticleLanguage,fontScale: null == fontScale ? _self.fontScale : fontScale // ignore: cast_nullable_to_non_nullable
 as double,dailyNotification: null == dailyNotification ? _self.dailyNotification : dailyNotification // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,reminderMinutes: null == reminderMinutes ? _self.reminderMinutes : reminderMinutes // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -153,10 +155,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ArticleLanguage preferredLanguage,  double fontScale,  bool dailyNotification)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ArticleLanguage preferredLanguage,  double fontScale,  bool dailyNotification,  int reminderMinutes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.preferredLanguage,_that.fontScale,_that.dailyNotification);case _:
+return $default(_that.preferredLanguage,_that.fontScale,_that.dailyNotification,_that.reminderMinutes);case _:
   return orElse();
 
 }
@@ -174,10 +176,10 @@ return $default(_that.preferredLanguage,_that.fontScale,_that.dailyNotification)
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ArticleLanguage preferredLanguage,  double fontScale,  bool dailyNotification)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ArticleLanguage preferredLanguage,  double fontScale,  bool dailyNotification,  int reminderMinutes)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.preferredLanguage,_that.fontScale,_that.dailyNotification);case _:
+return $default(_that.preferredLanguage,_that.fontScale,_that.dailyNotification,_that.reminderMinutes);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -194,10 +196,10 @@ return $default(_that.preferredLanguage,_that.fontScale,_that.dailyNotification)
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ArticleLanguage preferredLanguage,  double fontScale,  bool dailyNotification)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ArticleLanguage preferredLanguage,  double fontScale,  bool dailyNotification,  int reminderMinutes)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.preferredLanguage,_that.fontScale,_that.dailyNotification);case _:
+return $default(_that.preferredLanguage,_that.fontScale,_that.dailyNotification,_that.reminderMinutes);case _:
   return null;
 
 }
@@ -209,13 +211,15 @@ return $default(_that.preferredLanguage,_that.fontScale,_that.dailyNotification)
 
 
 class _AppSettings extends AppSettings {
-  const _AppSettings({this.preferredLanguage = ArticleLanguage.am, this.fontScale = 1.0, this.dailyNotification = false}): super._();
+  const _AppSettings({this.preferredLanguage = ArticleLanguage.am, this.fontScale = 1.0, this.dailyNotification = false, this.reminderMinutes = AppSettings.defaultReminderMinutes}): super._();
   
 
 @override@JsonKey() final  ArticleLanguage preferredLanguage;
 /// Text size as a multiplier, between [minFontScale] and [maxFontScale].
 @override@JsonKey() final  double fontScale;
 @override@JsonKey() final  bool dailyNotification;
+/// When the daily reminder comes, in minutes after midnight (08:00).
+@override@JsonKey() final  int reminderMinutes;
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -227,16 +231,16 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.preferredLanguage, preferredLanguage) || other.preferredLanguage == preferredLanguage)&&(identical(other.fontScale, fontScale) || other.fontScale == fontScale)&&(identical(other.dailyNotification, dailyNotification) || other.dailyNotification == dailyNotification));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.preferredLanguage, preferredLanguage) || other.preferredLanguage == preferredLanguage)&&(identical(other.fontScale, fontScale) || other.fontScale == fontScale)&&(identical(other.dailyNotification, dailyNotification) || other.dailyNotification == dailyNotification)&&(identical(other.reminderMinutes, reminderMinutes) || other.reminderMinutes == reminderMinutes));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,preferredLanguage,fontScale,dailyNotification);
+int get hashCode => Object.hash(runtimeType,preferredLanguage,fontScale,dailyNotification,reminderMinutes);
 
 @override
 String toString() {
-  return 'AppSettings(preferredLanguage: $preferredLanguage, fontScale: $fontScale, dailyNotification: $dailyNotification)';
+  return 'AppSettings(preferredLanguage: $preferredLanguage, fontScale: $fontScale, dailyNotification: $dailyNotification, reminderMinutes: $reminderMinutes)';
 }
 
 
@@ -247,7 +251,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- ArticleLanguage preferredLanguage, double fontScale, bool dailyNotification
+ ArticleLanguage preferredLanguage, double fontScale, bool dailyNotification, int reminderMinutes
 });
 
 
@@ -264,12 +268,13 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? preferredLanguage = null,Object? fontScale = null,Object? dailyNotification = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? preferredLanguage = null,Object? fontScale = null,Object? dailyNotification = null,Object? reminderMinutes = null,}) {
   return _then(_AppSettings(
 preferredLanguage: null == preferredLanguage ? _self.preferredLanguage : preferredLanguage // ignore: cast_nullable_to_non_nullable
 as ArticleLanguage,fontScale: null == fontScale ? _self.fontScale : fontScale // ignore: cast_nullable_to_non_nullable
 as double,dailyNotification: null == dailyNotification ? _self.dailyNotification : dailyNotification // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,reminderMinutes: null == reminderMinutes ? _self.reminderMinutes : reminderMinutes // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

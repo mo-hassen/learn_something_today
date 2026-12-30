@@ -25,6 +25,9 @@ abstract interface class AiStore {
 
   /// Keeps [value] for [key]. Only the newest [maxAnswers] are kept.
   Future<void> saveAnswer(String key, String value);
+
+  /// Forgets every AI answer kept on the phone (consent and scores stay).
+  Future<void> clearAnswers();
 }
 
 /// How many AI answers the phone keeps.
@@ -39,6 +42,9 @@ class InMemoryAiStore implements AiStore {
 
   @override
   String? answer(String key) => _answers[key];
+
+  @override
+  Future<void> clearAnswers() async => _answers.clear();
 
   @override
   Future<void> saveAnswer(String key, String value) async {
@@ -86,6 +92,9 @@ class SharedPrefsAiStore implements AiStore {
 
   @override
   String? answer(String key) => _loadAnswers()[key];
+
+  @override
+  Future<void> clearAnswers() => _prefs.remove(answersKey);
 
   @override
   Future<void> saveAnswer(String key, String value) async {

@@ -74,20 +74,6 @@ void main() {
       );
       verifyZeroInteractions(auth);
     });
-
-    test('Google sign-in says it comes later', () async {
-      final repo = FirebaseAuthRepository(MockFirebaseAuth());
-      await expectLater(
-        repo.signInWithGoogle(),
-        throwsA(
-          isA<ValidationException>().having(
-            (e) => e.message,
-            'message',
-            contains('next version'),
-          ),
-        ),
-      );
-    });
   });
 
   group('Firebase error codes', () {
