@@ -26,7 +26,9 @@
 - [ ] Deploy and confirm live rules in Firebase Console match `firebase/firestore.rules` (`firebase deploy --only firestore:rules`)
 - [ ] Confirm `firebase/firestore.rules` is the only active rule set and no test-mode rules remain
 - [x] AI service: production uses Google Gemini through `ai-worker/` (deployed at `https://wikidaily-ai.wikidaily.workers.dev`); the key is a Worker secret, never in the app
-- [ ] Decide final status of the other Milestone 2 placeholders: Google Sign-In (`firebase_auth_repository.dart`) and the daily article reminder switch (`settings_screen.dart`)
+- [x] Daily article reminder: a local notification every day at the reader's time (`reminder_service.dart`, flutter_local_notifications); the notification permission is asked when the switch is turned on, and refused or blocked each has its own message
+- [x] Google Sign-In: `PluginGoogleAccountService` (google_sign_in 7) gives an ID token to Firebase Auth; the SHA-1 of the release key (`3F:57:7B:98:…`) and of the group's debug key are registered in Firebase, and `android/app/google-services.json` has the Google client
+- [ ] Check Google sign-in with the signed release APK on a phone (choose an account, close the chooser, sign out and in again)
 
 ## 3. Quality
 
@@ -43,7 +45,7 @@
 - [ ] Verify offline mode: previously opened articles and saved favourites open offline with `"You are offline"`, and Search shows a clear error when offline
 - [ ] Verify Text-to-Speech (`flutter_tts`) warning when no Amharic voice is installed, and Share sheet (`share_plus`) output
 - [x] Every outcome of the location permission has its own message and action in "Articles near me" (allowed, refused, refused for good, location off, no position in time), tested with fakes in `test/core/location_service_test.dart` and `test/features/nearby/nearby_screen_test.dart`
-- [ ] Check the same outcomes on a phone: allow, refuse, "Don't allow" twice (then Open app settings), location switched off; if `POST_NOTIFICATIONS` is added for daily reminders, test denial and re-grant too
+- [ ] Check the same outcomes on a phone: allow, refuse, "Don't allow" twice (then Open app settings), location switched off; then the daily reminder: allow, refuse, refuse twice (Open app settings), and that it arrives at the chosen time and again after the phone restarts too
 - [ ] Verify minimum supported Android version (API 24 / Android 7.0) and target SDK build cleanly
 
 ## 4. Build
@@ -64,7 +66,8 @@
 - [x] `PRIVACY.md` written in plain language with team contact (`mohammedhassen1829@gmail.com`) and 7-day deletion process
 - [x] Data-safety table in `PRIVACY.md` covers all outgoing data (Firebase Auth, Firestore `users/{uid}/favourites`, Wikipedia APIs, Share sheet, TTS) and all local-only stores (`shared_preferences`, 4 SQLite tables, in-memory AI stub)
 - [x] Permissions table in `PRIVACY.md` matches the merged Android manifest and `ios/Runner/Info.plist`
-- [ ] Re-verify `PRIVACY.md` after any final-submission changes (real AI provider, Google Sign-In, `POST_NOTIFICATIONS`, in-app account deletion, sign-out clearing local data, cache clearing, or rendered images)
+- [x] Privacy controls in Settings: Clear saved articles, Delete my account (Firebase account and Firestore favourites; recent sign-in required), and sign-out removing the account's favourites from the phone; `PRIVACY.md` items 6 and "Known gaps" updated
+- [ ] Re-verify `PRIVACY.md` once more on the final tag
 
 ## 6. Distribution
 

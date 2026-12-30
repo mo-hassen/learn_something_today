@@ -1,5 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../favourites/data/favourites_notifier.dart';
+import '../../favourites/data/favourites_repository.dart';
 import '../domain/app_user.dart';
 import 'auth_repository.dart';
 
@@ -47,12 +49,45 @@ class Auth extends _$Auth {
         .register(email: email, password: password, displayName: displayName);
   }
 
-  Future<void> signInWithGoogle() async {
-    state = await ref.read(authRepositoryProvider).signInWithGoogle();
+  /// True when the reader signed in; false when they closed the chooser.
+  Future<bool> signInWithGoogle() async {
+    final user = await ref.read(authRepositoryProvider).signInWithGoogle();
+    if (user == null) return false;
+    state = user;
+    return true;
   }
 
+  /// Signs out and removes this account's favourites from the phone; they
+  /// stay in the account and come back at the next sign-in. A guest's
+  /// favourites stay on the phone.
   Future<void> signOut() async {
+    final uid = state?.id;
     await ref.read(authRepositoryProvider).signOut();
     state = null;
+    if (uid != null) {
+      await ref.read(localFavouritesProvider).removeOwnedBy(uid);
+      ref.invalidate(favouritesProvider);
+    }
+  }
+
+  /// Deletes the account and its favourites, in Firestore and on the
+  /// phone. Throws an AppException (for example "sign in again") and then
+  /// removes nothing.
+  Future<void> deleteAccount() async {
+    final uid = state?.id;
+    if (uid == null) return;
+    // From Firestore first (that needs the account), then from the phone.
+    final remote = ref.read(remoteFavouritesProvider)(uid);
+    final local = ref.read(localFavouritesProvider);
+    await ref
+        .read(authRepositoryProvider)
+        .deleteAccount(
+          removeData: () async {
+            await remote.removeOwnedBy(uid);
+            await local.removeOwnedBy(uid);
+          },
+        );
+    state = null;
+    ref.invalidate(favouritesProvider);
   }
 }

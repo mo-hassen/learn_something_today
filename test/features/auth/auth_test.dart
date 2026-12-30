@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:learn_something_today/features/favourites/data/favourites_repository.dart';
 import 'package:learn_something_today/core/network/app_exception.dart';
 import 'package:learn_something_today/features/auth/data/auth_notifier.dart';
 import 'package:learn_something_today/features/auth/data/auth_repository.dart';
@@ -94,7 +95,7 @@ void main() {
 
     test('the Google demo signs in without a password', () async {
       final user = await repository.signInWithGoogle();
-      expect(user.displayName, 'Demo reader');
+      expect(user?.displayName, 'Demo reader');
       expect(repository.currentUser, user);
     });
   });
@@ -107,6 +108,10 @@ void main() {
         overrides: [
           authRepositoryProvider.overrideWithValue(
             InMemoryAuthRepository(delay: Duration.zero),
+          ),
+          // Signing out cleans up the favourites on the phone.
+          localFavouritesProvider.overrideWithValue(
+            InMemoryFavouritesRepository(),
           ),
         ],
       );

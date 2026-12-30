@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +10,7 @@ import 'core/config/app_config.dart';
 import 'core/firebase/firebase_bootstrap.dart';
 import 'core/network/retry_policy.dart';
 import 'core/storage/shared_preferences_provider.dart';
+import 'features/settings/data/reminder_notifier.dart';
 
 Future<void> main() async {
   // Plugins talk to Android and iOS through platform channels, which must
@@ -21,16 +24,28 @@ Future<void> main() async {
   // are used from the start (see sharedPreferencesProvider).
   final prefs = await SharedPreferences.getInstance();
 
-  // One ProviderScope stores the state of every provider. A provider that
+  // One ProviderContainer stores the state of every provider. A provider that
   // fails because the network is down is tried again twice; every other
   // error is shown at once (see retryNetworkErrors).
+  final container = ProviderContainer(
+    overrides: [
+      appConfigProvider.overrideWithValue(config),
+      sharedPreferencesProvider.overrideWithValue(prefs),
+    ],
+    retry: retryNetworkErrors,
+  );
+  // A daily reminder that is on is set again (after an update of the app,
+  // for example). It asks for no permission; a failure only means no
+  // reminder today, so it must not stop the app.
+  unawaited(
+    container
+        .read(dailyReminderProvider.notifier)
+        .restore()
+        .catchError((Object _) {}),
+  );
   runApp(
-    ProviderScope(
-      overrides: [
-        appConfigProvider.overrideWithValue(config),
-        sharedPreferencesProvider.overrideWithValue(prefs),
-      ],
-      retry: retryNetworkErrors,
+    UncontrolledProviderScope(
+      container: container,
       child: const WikiDailyApp(),
     ),
   );

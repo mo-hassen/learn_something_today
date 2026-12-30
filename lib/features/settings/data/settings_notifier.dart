@@ -29,6 +29,10 @@ class Settings extends _$Settings {
     _update(state.copyWith(dailyNotification: enabled));
   }
 
+  void setReminderMinutes(int minutes) {
+    _update(state.copyWith(reminderMinutes: minutes.clamp(0, 24 * 60 - 1)));
+  }
+
   void _update(AppSettings next) {
     state = next;
     unawaited(ref.read(settingsRepositoryProvider).save(next));

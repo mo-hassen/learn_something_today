@@ -12,7 +12,28 @@
           "package_name": "et.edu.aau.learnsomethingtoday"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "388552492381-21irtfd02jgus1ohvi1krt7p2o0vg2g2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "et.edu.aau.learnsomethingtoday",
+            "certificate_hash": "c9461f422e78562ad05534e42411ea5b052a3d4d"
+          }
+        },
+        {
+          "client_id": "388552492381-ot0qv8g44oaau04a3jk92u6hiojm0pva.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "et.edu.aau.learnsomethingtoday",
+            "certificate_hash": "3f577b98f92a694d5659c9ad714b7fa1690c8335"
+          }
+        },
+        {
+          "client_id": "388552492381-8nqppeu0u43u1cmctfttveej0vcrkdq6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBFXJZtJUC3-WLLtGSPq6ADNPIjlecious"
@@ -20,7 +41,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "388552492381-8nqppeu0u43u1cmctfttveej0vcrkdq6.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "388552492381-upfri6mv9jd6psml04dvbs5puio8ha7a.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "et.edu.aau.learnsomethingtoday"
+              }
+            }
+          ]
         }
       }
     }

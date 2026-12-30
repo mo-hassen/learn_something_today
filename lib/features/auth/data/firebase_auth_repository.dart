@@ -4,6 +4,7 @@ import '../../../core/network/app_exception.dart';
 import '../domain/app_user.dart';
 import '../domain/credentials_validator.dart';
 import 'auth_repository.dart';
+import 'google_account_service.dart';
 
 /// Accounts in Firebase Authentication (e-mail and password), in the
 /// project `learn-something-today-565`.
@@ -13,9 +14,23 @@ import 'auth_repository.dart';
 /// app's own exceptions with a sentence the reader can act on, so the
 /// sign-in screen never sees Firebase.
 class FirebaseAuthRepository implements AuthRepository {
-  FirebaseAuthRepository(this._auth);
+  FirebaseAuthRepository(this._auth, {this._google, DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
+
+  final DateTime Function() _clock;
+
+  /// Firebase deletes an account only shortly after a sign-in; about five
+  /// minutes ("requires-recent-login").
+  static const recentSignIn = Duration(minutes: 5);
+
+  static const signInAgainMessage =
+      'For your safety, sign out, sign in again, and then delete the '
+      'account within five minutes.';
 
   final FirebaseAuth _auth;
+
+  /// The phone's Google accounts. Null in tests that need none.
+  final GoogleAccountService? _google;
 
   @override
   AppUser? get currentUser => toDomain(_auth.currentUser);
@@ -58,19 +73,58 @@ class FirebaseAuthRepository implements AuthRepository {
     });
   }
 
-  /// Google sign-in needs the SHA-1 key of every computer that builds the
-  /// app registered in Firebase, so it would not work on a TA's machine.
-  /// It comes with the final submission.
+  /// The reader picks a Google account on the phone; its ID token signs
+  /// them in to Firebase. The first time, Firebase creates the account,
+  /// with the name and e-mail address of the Google account.
+  ///
+  /// Works in builds signed with a key whose SHA-1 is registered in
+  /// Firebase (the release key and the developers' debug keys).
   @override
-  Future<AppUser> signInWithGoogle() async {
-    throw const ValidationException(
-      'Google sign-in comes in the next version. '
-      'Please use your e-mail address for now.',
-    );
+  Future<AppUser?> signInWithGoogle() async {
+    final google = _google;
+    if (google == null) {
+      throw const ServerException(0, 'Google sign-in is not available.');
+    }
+    final idToken = await google.chooseAccount();
+    if (idToken == null) return null;
+    return guard(() async {
+      final credential = await _auth.signInWithCredential(
+        GoogleAuthProvider.credential(idToken: idToken),
+      );
+      return toDomain(credential.user)!;
+    });
   }
 
+  /// Signs out of Firebase and forgets the Google account, so the next
+  /// Google sign-in shows the account chooser again.
   @override
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() async {
+    await _auth.signOut();
+    try {
+      await _google?.signOut();
+    } on Object {
+      // Not signed in with Google, or no Google services: nothing to do.
+    }
+  }
+
+  /// Checks that the sign-in is recent before anything is removed, so the
+  /// favourites are not deleted from an account that then stays.
+  @override
+  Future<void> deleteAccount({required Future<void> Function() removeData}) {
+    return guard(() async {
+      final user = _auth.currentUser;
+      if (user == null) {
+        throw const ValidationException('You are not signed in.');
+      }
+      final last = user.metadata.lastSignInTime;
+      if (last == null || _clock().difference(last) > recentSignIn) {
+        throw const ValidationException(signInAgainMessage);
+      }
+      await removeData();
+      await user.delete();
+      await signOut();
+    });
+  }
 
   /// Firebase's user → the app's user. Null stays null (signed out).
   static AppUser? toDomain(User? user) {
@@ -124,6 +178,7 @@ class FirebaseAuthRepository implements AuthRepository {
       'weak-password' => const ValidationException(
         'This password is too weak. Use at least 6 characters.',
       ),
+      'requires-recent-login' => const ValidationException(signInAgainMessage),
       'user-disabled' => const ValidationException(
         'This account has been turned off.',
       ),
@@ -136,7 +191,12 @@ class FirebaseAuthRepository implements AuthRepository {
       ),
       'operation-not-allowed' => const ServerException(
         0,
-        'E-mail sign-in is not turned on for this app.',
+        'This way of signing in is not turned on for this app.',
+      ),
+      // A Google account whose address already has an e-mail account.
+      'account-exists-with-different-credential' => const ValidationException(
+        'An account with a password already uses this e-mail. '
+        'Sign in with your e-mail address and password.',
       ),
       _ => const ServerException(0, 'Signing in failed. Please try again.'),
     };

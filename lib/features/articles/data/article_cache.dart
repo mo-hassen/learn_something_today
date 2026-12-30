@@ -41,6 +41,10 @@ abstract interface class ArticleCache {
     DateTime date,
     ArticleLanguage requested,
   );
+
+  /// Removes every saved article, featured day and event list. The
+  /// favourites, which are kept apart, stay.
+  Future<void> clear();
 }
 
 /// `2026-12-19`: sorts like the date it names.
@@ -54,6 +58,13 @@ class InMemoryArticleCache implements ArticleCache {
   final _articles = <(String, ArticleLanguage), Article>{};
   final _featured = <(String, ArticleLanguage), String>{};
   final _facts = <(String, ArticleLanguage), List<OnThisDayFact>>{};
+
+  @override
+  Future<void> clear() async {
+    _articles.clear();
+    _featured.clear();
+    _facts.clear();
+  }
 
   @override
   Future<void> saveArticle(Article article, ArticleLanguage requested) async {
@@ -114,6 +125,13 @@ class DriftArticleCache implements ArticleCache {
 
   final AppDatabase _db;
   final DateTime Function() _clock;
+
+  @override
+  Future<void> clear() => _db.transaction(() async {
+    await _db.delete(_db.cachedArticles).go();
+    await _db.delete(_db.featuredDays).go();
+    await _db.delete(_db.cachedFacts).go();
+  });
 
   @override
   Future<void> saveArticle(Article article, ArticleLanguage requested) {

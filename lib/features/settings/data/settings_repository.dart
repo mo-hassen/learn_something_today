@@ -44,6 +44,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
   static const languageKey = 'settings.preferredLanguage';
   static const fontScaleKey = 'settings.fontScale';
   static const dailyNotificationKey = 'settings.dailyNotification';
+  static const reminderMinutesKey = 'settings.reminderMinutes';
 
   /// Reads from the copy that `SharedPreferences` keeps in memory, so it
   /// can be synchronous. A missing or damaged value falls back to the
@@ -61,6 +62,10 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
       fontScale: AppSettings.clampFontScale(scale),
       dailyNotification:
           _prefs.getBool(dailyNotificationKey) ?? defaults.dailyNotification,
+      reminderMinutes: switch (_prefs.getInt(reminderMinutesKey)) {
+        final int m when m >= 0 && m < 24 * 60 => m,
+        _ => defaults.reminderMinutes,
+      },
     );
   }
 
@@ -69,6 +74,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
     await _prefs.setString(languageKey, settings.preferredLanguage.code);
     await _prefs.setDouble(fontScaleKey, settings.fontScale);
     await _prefs.setBool(dailyNotificationKey, settings.dailyNotification);
+    await _prefs.setInt(reminderMinutesKey, settings.reminderMinutes);
   }
 }
 

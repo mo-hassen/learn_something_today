@@ -12,14 +12,65 @@ part of 'articles_repository.dart';
 /// client, with every answer kept in the drift database for offline
 /// reading. Tests replace it with
 /// `articlesRepositoryProvider.overrideWithValue(...)`.
+/// The articles kept on the phone for offline reading. Tests replace it
+/// with an [InMemoryArticleCache].
 
-@ProviderFor(articlesRepository)
-final articlesRepositoryProvider = ArticlesRepositoryProvider._();
+@ProviderFor(articleCache)
+final articleCacheProvider = ArticleCacheProvider._();
 
 /// The repository as a provider: Wikipedia through the app's one HTTP
 /// client, with every answer kept in the drift database for offline
 /// reading. Tests replace it with
 /// `articlesRepositoryProvider.overrideWithValue(...)`.
+/// The articles kept on the phone for offline reading. Tests replace it
+/// with an [InMemoryArticleCache].
+
+final class ArticleCacheProvider
+    extends $FunctionalProvider<ArticleCache, ArticleCache, ArticleCache>
+    with $Provider<ArticleCache> {
+  /// The repository as a provider: Wikipedia through the app's one HTTP
+  /// client, with every answer kept in the drift database for offline
+  /// reading. Tests replace it with
+  /// `articlesRepositoryProvider.overrideWithValue(...)`.
+  /// The articles kept on the phone for offline reading. Tests replace it
+  /// with an [InMemoryArticleCache].
+  ArticleCacheProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'articleCacheProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$articleCacheHash();
+
+  @$internal
+  @override
+  $ProviderElement<ArticleCache> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ArticleCache create(Ref ref) {
+    return articleCache(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ArticleCache value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ArticleCache>(value),
+    );
+  }
+}
+
+String _$articleCacheHash() => r'a0e32241c0ed9f60459d2671443dcb508486ebcb';
+
+@ProviderFor(articlesRepository)
+final articlesRepositoryProvider = ArticlesRepositoryProvider._();
 
 final class ArticlesRepositoryProvider
     extends
@@ -29,10 +80,6 @@ final class ArticlesRepositoryProvider
           ArticlesRepository
         >
     with $Provider<ArticlesRepository> {
-  /// The repository as a provider: Wikipedia through the app's one HTTP
-  /// client, with every answer kept in the drift database for offline
-  /// reading. Tests replace it with
-  /// `articlesRepositoryProvider.overrideWithValue(...)`.
   ArticlesRepositoryProvider._()
     : super(
         from: null,
@@ -68,4 +115,4 @@ final class ArticlesRepositoryProvider
 }
 
 String _$articlesRepositoryHash() =>
-    r'a7bf425ca99324523e97ed65428d899466259219';
+    r'44e39cf483c3eb272051dd11245ef593a1d217a9';

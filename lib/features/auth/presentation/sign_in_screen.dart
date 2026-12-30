@@ -51,6 +51,23 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     }
   }
 
+  /// Like [_run], but the screen stays open when the reader closes the
+  /// Google account chooser without picking an account.
+  Future<void> _google() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final signedIn = await ref.read(authProvider.notifier).signInWithGoogle();
+      if (signedIn && mounted) _leave();
+    } on AppException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final auth = ref.read(authProvider.notifier);
@@ -135,11 +152,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
-                    onPressed: _busy
-                        ? null
-                        : () => _run(
-                            ref.read(authProvider.notifier).signInWithGoogle,
-                          ),
+                    onPressed: _busy ? null : _google,
                     icon: const Icon(Icons.login),
                     label: const Text('Continue with Google'),
                   ),
