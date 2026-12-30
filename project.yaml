@@ -10,7 +10,7 @@
 schema: "1"
 
 # Your working title. You may change it later; keep this file up to date.
-title: "Learn Something Today"
+title: "WikiDaily"
 
 # One sentence: "An app that helps [users] to [do what] so that [benefit]."
 summary: "An app that helps curious readers to discover a daily featured article or 'On This Day' fact from Amharic (or English) Wikipedia, read it offline, and save favourites synced across devices so that they learn something new every day."

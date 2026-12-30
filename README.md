@@ -1,9 +1,14 @@
-# Learn Something Today — Amharic Wikipedia Reader
+# WikiDaily — Amharic Wikipedia Reader
 
 A Flutter app that shows a daily featured article and "On This Day" events
 from Wikipedia in Amharic (with an English fallback), keeps every article
 you open for offline reading, and syncs your saved favourites across
 devices through Firebase.
+
+The app was called *Learn Something Today* in the proposal and in
+Milestones 1 and 2. The repository, the Dart package
+(`learn_something_today`) and the application id
+(`et.edu.aau.learnsomethingtoday`) keep that name.
 
 > **Course:** Mobile Application Development · Group project (30 %)
 > **Group repo:** one repository shared by all four members
@@ -53,13 +58,42 @@ dart run build_runner build -d
 
 ### Run the app
 
+The app has two flavours, each with its own application id, so both can
+be installed on one phone:
+
+| Flavour | Application id | Name on the phone | Wikipedia | Firebase |
+|---|---|---|---|---|
+| `production` (the default) | `et.edu.aau.learnsomethingtoday` | WikiDaily | the real Wikipedia | the real project `learn-something-today-565` |
+| `development` | `et.edu.aau.learnsomethingtoday.dev` | WikiDaily Dev | the local stand-in `tool/dev_wikipedia_server.dart` | the emulators, project `demo-wikidaily` |
+
 ```bash
 flutter devices                 # find the id of your phone or emulator
-flutter run -d <device id>
+flutter run -d <device id>      # production; the same as --flavor production
 ```
 
 The first build takes several minutes. When the app opens, the home
 screen loads today's article from Wikipedia.
+
+#### The development flavour
+
+It needs no internet and no Firebase account, only the emulators
+(Node.js 18+, Java 11+ and `npm install -g firebase-tools`). Three
+terminals, all from the project root:
+
+```bash
+# 1. the Firebase emulators (Auth 9099, Firestore 8081, UI on http://localhost:4000)
+cd firebase && npm install && npm run emulate
+
+# 2. the Wikipedia stand-in (port 8090); the same sample articles every day
+dart run tool/dev_wikipedia_server.dart
+
+# 3. the app
+flutter run --flavor development -d <device id>
+```
+
+The Android emulator reaches the computer at `10.0.2.2`, which is the
+default. On a physical phone on the same Wi-Fi as the computer, add the
+computer's address: `--dart-define=DEV_HOST=192.168.1.20`.
 
 ### Try the Milestone 2 features
 
@@ -75,6 +109,18 @@ screen loads today's article from Wikipedia.
 | Read aloud | The speaker button in an article. Amharic needs an Amharic voice installed in the phone's text-to-speech settings; otherwise the app says so. |
 | Share | The share button in an article opens the phone's share sheet. |
 
+### Release build (signed)
+
+Release builds are signed with the key named in `android/key.properties`,
+which is never committed; copy `android/key.properties.example` and see
+`RELEASE.md` for how to make the key. Without that file the release build
+is signed with the debug key, which is enough to try it:
+
+```bash
+flutter build apk --release --flavor production --obfuscate --split-debug-info=build/symbols
+# build/app/outputs/flutter-apk/app-production-release.apk
+```
+
 ### Integration test (on a phone or emulator)
 
 ```bash
@@ -86,7 +132,7 @@ test, and checks that both are still there. It needs neither internet nor
 Firebase, and **clears saved favourites and preferences on the test device**
 before running.
 
-### Firebase emulators and security rules (optional)
+### Security rules tests (optional)
 
 Needs Node.js 18+, Java 11+ and `npm install -g firebase-tools`. See
 [`firebase/README.md`](firebase/README.md):
@@ -94,16 +140,7 @@ Needs Node.js 18+, Java 11+ and `npm install -g firebase-tools`. See
 ```bash
 cd firebase
 npm install
-firebase emulators:exec --only firestore "npm test"     # rules tests
-```
-
-To run the app against the emulators instead of the real project:
-
-```bash
-cd firebase && firebase emulators:start --only auth,firestore
-# second terminal, project root:
-flutter run --dart-define=USE_FIREBASE_EMULATOR=true
-# physical phone on the same Wi-Fi: also add --dart-define=FIREBASE_EMULATOR_HOST=<computer-ip>
+firebase emulators:exec --only firestore --project demo-wikidaily "npm test"
 ```
 
 ### Not yet in this version

@@ -2,10 +2,12 @@
 
 Run after `flutter test --coverage`:
     python tool/coverage_summary.py
+    python tool/coverage_summary.py --min 60    # exit 1 below 60 % (CI)
 
 The same as the course's tool/coverage.sh with lcov, for machines (like
 Windows) that do not have lcov.
 """
+import argparse
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -14,7 +16,12 @@ GENERATED = (".g.dart", ".freezed.dart")
 
 
 def main() -> None:
-    path = Path(sys.argv[1] if len(sys.argv) > 1 else "coverage/lcov.info")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("lcov", nargs="?", default="coverage/lcov.info")
+    parser.add_argument("--min", type=float, dest="minimum")
+    args = parser.parse_args()
+    path = Path(args.lcov)
+    minimum = args.minimum
     found = defaultdict(int)
     hit = defaultdict(int)
     current = None
@@ -36,10 +43,14 @@ def main() -> None:
     total_found = sum(found[f] for f in files)
     total_hit = sum(hit[f] for f in files)
     print("-" * (width + 20))
+    total = 100 * total_hit / total_found
     print(
         f"{'Total (' + str(len(files)) + ' files)':<{width}}  "
-        f"{total_hit:>4}/{total_found:<4}  {100 * total_hit / total_found:5.1f} %"
+        f"{total_hit:>4}/{total_found:<4}  {total:5.1f} %"
     )
+    if minimum is not None and total < minimum:
+        print(f"Line coverage {total:.1f} % is below the minimum of {minimum} %.")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Development only: the Firebase emulators and the Wikipedia stand-in
+         run on the developer's computer over plain http. The production
+         build keeps Android's default, which allows https only. -->
+    <application android:usesCleartextTraffic="true" />
+</manifest>

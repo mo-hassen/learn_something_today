@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:learn_something_today/core/domain/article_language.dart';
 import 'package:learn_something_today/features/articles/data/articles_repository.dart';
+import 'package:learn_something_today/features/articles/domain/on_this_day_fact.dart';
 import 'package:learn_something_today/features/articles/presentation/article_reader_screen.dart';
 import 'package:learn_something_today/features/articles/presentation/widgets/fallback_notice.dart';
 import 'package:learn_something_today/features/settings/data/settings_notifier.dart';
@@ -99,14 +101,31 @@ void main() {
       articles: InMemoryArticlesRepository(delay: const Duration(seconds: 1)),
     );
 
-    // Both sections are still waiting for the repository.
-    expect(find.byType(CircularProgressIndicator), findsNWidgets(2));
+    // Both sections are still waiting: one indicator for the whole feed.
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('On this day'), findsNothing);
     expect(find.text('አዲስ አበባ'), findsNothing);
 
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('አዲስ አበባ'), findsOneWidget);
+  });
+
+  testWidgets('when the article comes first, only the events still load', (
+    tester,
+  ) async {
+    await pumpApp(tester, settle: false, articles: _SlowEventsRepository());
+
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('አዲስ አበባ'), findsOneWidget);
+    expect(find.text('On this day'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('1896 · 1 March'), findsOneWidget);
   });
 
   group('when the source fails', () {
@@ -143,4 +162,16 @@ void main() {
       expect(find.text('1896 · 1 March'), findsOneWidget);
     });
   });
+}
+
+/// The article arrives at the usual time; the events two seconds later.
+class _SlowEventsRepository extends InMemoryArticlesRepository {
+  @override
+  Future<List<OnThisDayFact>> onThisDay(
+    DateTime date,
+    ArticleLanguage language,
+  ) async {
+    await Future<void>.delayed(const Duration(seconds: 2));
+    return super.onThisDay(date, language);
+  }
 }

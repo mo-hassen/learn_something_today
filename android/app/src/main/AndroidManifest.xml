@@ -3,7 +3,7 @@
          permission from src/debug; a release build needs it here. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="learn_something_today"
+        android:label="${appName}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

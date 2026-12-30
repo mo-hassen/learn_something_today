@@ -44,7 +44,7 @@ class SyncedFavouritesRepository implements FavouritesRepository {
     try {
       inAccount = await remote.loadAll();
     } on Exception catch (e) {
-      debugPrint('Favourites not synced: $e');
+      _log('Favourites not synced: $e');
       return _newestFirst(onPhone);
     }
 
@@ -100,9 +100,13 @@ class SyncedFavouritesRepository implements FavouritesRepository {
   /// Lets a Firestore write finish in the background. A failure is
   /// logged; the next [loadAll] tries again.
   void _send(Future<void> write) {
-    unawaited(
-      write.catchError((Object e) => debugPrint('Favourite not synced: $e')),
-    );
+    unawaited(write.catchError((Object e) => _log('Favourite not synced: $e')));
+  }
+
+  /// Writes [message] to the console in debug builds only; a release
+  /// build keeps the reader's activity out of the phone's log.
+  static void _log(String message) {
+    if (kDebugMode) debugPrint(message);
   }
 
   static List<Favourite> _newestFirst(Iterable<Favourite> favourites) {

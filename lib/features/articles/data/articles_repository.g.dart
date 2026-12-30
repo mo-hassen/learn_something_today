@@ -68,4 +68,4 @@ final class ArticlesRepositoryProvider
 }
 
 String _$articlesRepositoryHash() =>
-    r'f5732856dfc085cad0506fbae9ae045d79e58c1a';
+    r'a7bf425ca99324523e97ed65428d899466259219';

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learn_something_today/core/domain/article_language.dart';
@@ -20,6 +22,18 @@ void main() {
       expect(headers['user-agent'], ApiConfig.userAgent);
       expect(headers['api-user-agent'], ApiConfig.userAgent);
       expect(ApiConfig.userAgent, contains('mohammedhassen1829@gmail.com'));
+      expect(
+        ApiConfig.userAgent,
+        startsWith('WikiDaily/${ApiConfig.appVersion} '),
+      );
+    });
+
+    test('the version in the User-Agent is the one in pubspec.yaml', () {
+      // flutter test runs in the project folder, so the file is here.
+      final pubspec = File('pubspec.yaml').readAsLinesSync();
+      final line = pubspec.firstWhere((l) => l.startsWith('version:'));
+      final versionName = line.split(':').last.trim().split('+').first;
+      expect(ApiConfig.appVersion, versionName);
     });
 
     test('gives up instead of waiting for ever', () {

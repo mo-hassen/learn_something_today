@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'core/config/app_config.dart';
 import 'core/firebase/firebase_bootstrap.dart';
 import 'core/network/retry_policy.dart';
 import 'core/storage/shared_preferences_provider.dart';
@@ -11,7 +13,10 @@ Future<void> main() async {
   // Plugins talk to Android and iOS through platform channels, which must
   // be ready before Firebase starts.
   WidgetsFlutterBinding.ensureInitialized();
-  await initialiseFirebase();
+  // `appFlavor` is the name given to `flutter run --flavor`: development
+  // or production (see AppConfig).
+  final config = configFor(Flavor.fromName(appFlavor));
+  await initialiseFirebase(config);
   // Opened before the first frame, so the saved text size and language
   // are used from the start (see sharedPreferencesProvider).
   final prefs = await SharedPreferences.getInstance();
@@ -21,9 +26,12 @@ Future<void> main() async {
   // error is shown at once (see retryNetworkErrors).
   runApp(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [
+        appConfigProvider.overrideWithValue(config),
+        sharedPreferencesProvider.overrideWithValue(prefs),
+      ],
       retry: retryNetworkErrors,
-      child: const LearnSomethingTodayApp(),
+      child: const WikiDailyApp(),
     ),
   );
 }

@@ -1,4 +1,4 @@
-# Accessibility audit — Learn Something Today
+# Accessibility audit — WikiDaily
 
 **Device:** Samsung SM-A556E, Android 17 (API 37), TTS engine `com.google.android.tts`  
 **Date:** 21 December 2026  
