@@ -107,6 +107,39 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
+  @override
+  Future<AppUser> updateDisplayName(String name) {
+    return guard(() async {
+      final user = _auth.currentUser;
+      if (user == null) {
+        throw const ValidationException('You are not signed in.');
+      }
+      final trimmed = name.trim();
+      if (trimmed.isEmpty) throw const ValidationException('Enter a name.');
+      if (trimmed.length > 60) {
+        throw const ValidationException('Use at most 60 characters.');
+      }
+      await user.updateDisplayName(trimmed);
+      return toDomain(user)!.copyWith(displayName: trimmed);
+    });
+  }
+
+  /// Firebase sends its own e-mail with the link. An unknown address is
+  /// not reported, so the screen always says the same thing.
+  @override
+  Future<void> sendPasswordReset(String email) {
+    return guard(() async {
+      final problem = CredentialsValidator.email(email);
+      if (problem != null) throw ValidationException(problem);
+      try {
+        await _auth.sendPasswordResetEmail(email: email.trim().toLowerCase());
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'user-not-found') return;
+        rethrow;
+      }
+    });
+  }
+
   /// Checks that the sign-in is recent before anything is removed, so the
   /// favourites are not deleted from an account that then stays.
   @override
@@ -136,6 +169,9 @@ class FirebaseAuthRepository implements AuthRepository {
       email: email,
       displayName: name.isNotEmpty ? name : email.split('@').first,
       createdAt: user.metadata.creationTime ?? DateTime.now(),
+      signsInWithGoogle:
+          user.providerData.any((p) => p.providerId == 'google.com') &&
+          !user.providerData.any((p) => p.providerId == 'password'),
     );
   }
 

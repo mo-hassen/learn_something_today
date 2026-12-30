@@ -18,6 +18,14 @@ class LanguageToggle extends StatelessWidget {
   Widget build(BuildContext context) {
     return SegmentedButton<ArticleLanguage>(
       showSelectedIcon: false,
+      // Room above and below the label at large text sizes
+      // (ACCESSIBILITY.md row 4); at least 48 dp tall.
+      style: const ButtonStyle(
+        minimumSize: WidgetStatePropertyAll(Size(48, 48)),
+        padding: WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        ),
+      ),
       segments: [
         for (final language in ArticleLanguage.values)
           ButtonSegment(value: language, label: Text(language.nativeName)),

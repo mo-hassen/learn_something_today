@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../core/domain/article_language.dart';
@@ -16,6 +17,9 @@ abstract class AppSettings with _$AppSettings {
 
     /// When the daily reminder comes, in minutes after midnight (08:00).
     @Default(AppSettings.defaultReminderMinutes) int reminderMinutes,
+
+    /// Light, dark, or as the phone is set (the default).
+    @Default(ThemeMode.system) ThemeMode themeMode,
   }) = _AppSettings;
 
   const AppSettings._();

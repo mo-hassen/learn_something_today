@@ -101,7 +101,12 @@ void main() {
 
     await tapTab(tester, 'Settings');
     expect(find.text('tigist@aau.edu.et'), findsOneWidget);
+    // Settings → profile → Sign out → confirm.
+    await tester.tap(find.text('tigist@aau.edu.et'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
     await tester.pumpAndSettle();
     expect(find.text('You are not signed in'), findsOneWidget);
   });

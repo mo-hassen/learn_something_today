@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -45,6 +46,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
   static const fontScaleKey = 'settings.fontScale';
   static const dailyNotificationKey = 'settings.dailyNotification';
   static const reminderMinutesKey = 'settings.reminderMinutes';
+  static const themeModeKey = 'settings.themeMode';
 
   /// Reads from the copy that `SharedPreferences` keeps in memory, so it
   /// can be synchronous. A missing or damaged value falls back to the
@@ -62,6 +64,12 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
       fontScale: AppSettings.clampFontScale(scale),
       dailyNotification:
           _prefs.getBool(dailyNotificationKey) ?? defaults.dailyNotification,
+      // The name (`dark`), not the index, as for the language.
+      themeMode:
+          ThemeMode.values
+              .where((m) => m.name == _prefs.getString(themeModeKey))
+              .firstOrNull ??
+          defaults.themeMode,
       reminderMinutes: switch (_prefs.getInt(reminderMinutesKey)) {
         final int m when m >= 0 && m < 24 * 60 => m,
         _ => defaults.reminderMinutes,
@@ -75,6 +83,7 @@ class SharedPrefsSettingsRepository implements SettingsRepository {
     await _prefs.setDouble(fontScaleKey, settings.fontScale);
     await _prefs.setBool(dailyNotificationKey, settings.dailyNotification);
     await _prefs.setInt(reminderMinutesKey, settings.reminderMinutes);
+    await _prefs.setString(themeModeKey, settings.themeMode.name);
   }
 }
 

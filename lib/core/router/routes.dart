@@ -13,6 +13,7 @@ abstract final class Routes {
   static const aiTools = '/article/:id/ai';
   static const signIn = '/sign-in';
   static const nearby = '/nearby';
+  static const profile = '/profile';
 
   /// The article reader. The language is a query parameter, so the URL
   /// alone says which version is open: `/article/lalibela?lang=en`.

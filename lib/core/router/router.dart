@@ -6,6 +6,7 @@ import '../../features/ai/presentation/ai_tools_screen.dart';
 import '../../features/articles/presentation/article_reader_screen.dart';
 import '../../features/articles/presentation/home_screen.dart';
 import '../../features/articles/presentation/search_screen.dart';
+import '../../features/auth/presentation/profile_screen.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/favourites/presentation/favourites_screen.dart';
 import '../../features/nearby/presentation/nearby_screen.dart';
@@ -104,6 +105,10 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
       GoRoute(
         path: Routes.signIn,
         builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: Routes.profile,
+        builder: (context, state) => const ProfileScreen(),
       ),
       GoRoute(
         path: Routes.nearby,
