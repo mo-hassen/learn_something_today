@@ -38,7 +38,7 @@ void main() {
           nowProvider.overrideWithValue(DateTime(2026)),
         ],
         retry: (retryCount, error) => null,
-        child: const LearnSomethingTodayApp(),
+        child: const WikiDailyApp(),
       ),
     );
     await tester.pumpAndSettle();

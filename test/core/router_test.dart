@@ -65,7 +65,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(AppBar),
-          matching: find.text('Learn Something Today'),
+          matching: find.text('WikiDaily'),
         ),
         findsOneWidget,
       );

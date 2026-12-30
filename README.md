@@ -123,6 +123,18 @@ flutter build apk --release --flavor production --obfuscate --split-debug-info=b
 # build/app/outputs/flutter-apk/app-production-release.apk
 ```
 
+### Release build (signed)
+
+Release builds are signed with the key named in `android/key.properties`,
+which is never committed; copy `android/key.properties.example` and see
+`RELEASE.md` for how to make the key. Without that file the release build
+is signed with the debug key, which is enough to try it:
+
+```bash
+flutter build apk --release --flavor production --obfuscate --split-debug-info=build/symbols
+# build/app/outputs/flutter-apk/app-production-release.apk
+```
+
 ### Integration test (on a phone or emulator)
 
 ```bash
