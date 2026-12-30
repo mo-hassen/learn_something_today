@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/domain/article_language.dart';
@@ -27,6 +28,10 @@ class Settings extends _$Settings {
 
   void setDailyNotification({required bool enabled}) {
     _update(state.copyWith(dailyNotification: enabled));
+  }
+
+  void setThemeMode(ThemeMode mode) {
+    _update(state.copyWith(themeMode: mode));
   }
 
   void setReminderMinutes(int minutes) {

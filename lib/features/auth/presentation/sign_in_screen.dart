@@ -68,6 +68,29 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     }
   }
 
+  /// Asks for the address (filled in from the form) and sends the link.
+  Future<void> _forgotPassword() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final address = await showDialog<String>(
+      context: context,
+      builder: (context) => _ResetDialog(initialEmail: _email.text),
+    );
+    if (address == null) return;
+    try {
+      await ref.read(authProvider.notifier).sendPasswordReset(address);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            'If an account uses $address, a link to set a new password is '
+            'on its way. Check your inbox and spam folder.',
+          ),
+        ),
+      );
+    } on AppException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    }
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final auth = ref.read(authProvider.notifier);
@@ -132,6 +155,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     validator: CredentialsValidator.password,
                     onFieldSubmitted: (_) => _submit(),
                   ),
+                  if (!_registering)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: _busy ? null : _forgotPassword,
+                        child: const Text('Forgot password?'),
+                      ),
+                    ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),
                     Text(
@@ -180,6 +211,73 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The e-mail address to send the reset link to.
+class _ResetDialog extends StatefulWidget {
+  const _ResetDialog({required this.initialEmail});
+
+  final String initialEmail;
+
+  @override
+  State<_ResetDialog> createState() => _ResetDialogState();
+}
+
+class _ResetDialogState extends State<_ResetDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _email = TextEditingController(text: widget.initialEmail.trim());
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  void _send() {
+    if (_formKey.currentState!.validate()) {
+      Navigator.pop(context, _email.text.trim());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Reset your password'),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'We send a link to this address. Open it to choose a new '
+              'password, then sign in with it.',
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _email,
+              autofocus: true,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              decoration: const InputDecoration(
+                labelText: 'E-mail',
+                border: OutlineInputBorder(),
+              ),
+              validator: CredentialsValidator.email,
+              onFieldSubmitted: (_) => _send(),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(onPressed: _send, child: const Text('Send link')),
+      ],
     );
   }
 }

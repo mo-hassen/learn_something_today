@@ -1,6 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../favourites/data/favourites_notifier.dart';
 import '../../favourites/data/favourites_repository.dart';
 import '../domain/app_user.dart';
 import 'auth_repository.dart';
@@ -57,17 +56,27 @@ class Auth extends _$Auth {
     return true;
   }
 
+  Future<void> updateDisplayName(String name) async {
+    state = await ref.read(authRepositoryProvider).updateDisplayName(name);
+  }
+
+  Future<void> sendPasswordReset(String email) =>
+      ref.read(authRepositoryProvider).sendPasswordReset(email);
+
   /// Signs out and removes this account's favourites from the phone; they
   /// stay in the account and come back at the next sign-in. A guest's
   /// favourites stay on the phone.
+  ///
+  /// The phone's copy goes first; the favourites list then follows the
+  /// change of account by itself (it watches this notifier), so it is not
+  /// refreshed here: refreshing it from here is a circular dependency.
   Future<void> signOut() async {
     final uid = state?.id;
-    await ref.read(authRepositoryProvider).signOut();
-    state = null;
     if (uid != null) {
       await ref.read(localFavouritesProvider).removeOwnedBy(uid);
-      ref.invalidate(favouritesProvider);
     }
+    await ref.read(authRepositoryProvider).signOut();
+    state = null;
   }
 
   /// Deletes the account and its favourites, in Firestore and on the
@@ -88,6 +97,5 @@ class Auth extends _$Auth {
           },
         );
     state = null;
-    ref.invalidate(favouritesProvider);
   }
 }

@@ -38,6 +38,13 @@ abstract interface class AuthRepository {
 
   Future<void> signOut();
 
+  /// Changes the signed-in reader's name. Returns the updated user.
+  Future<AppUser> updateDisplayName(String name);
+
+  /// Sends a link to set a new password to [email]. Says nothing about
+  /// whether an account uses the address, so nobody can test addresses.
+  Future<void> sendPasswordReset(String email);
+
   /// Deletes the signed-in account. [removeData] runs first, while the
   /// account can still reach its data (the favourites in Firestore), and
   /// the reader is signed out afterwards. Throws a [ValidationException]
@@ -118,6 +125,7 @@ class InMemoryAuthRepository implements AuthRepository {
       email: 'reader@example.com',
       displayName: 'Demo reader',
       createdAt: DateTime.now(),
+      signsInWithGoogle: true,
     );
     _current = user;
     return user;
@@ -126,6 +134,32 @@ class InMemoryAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() async {
     _current = null;
+  }
+
+  @override
+  Future<AppUser> updateDisplayName(String name) async {
+    await Future<void>.delayed(delay);
+    final user = _currentUser;
+    if (user == null) {
+      throw const ValidationException('You are not signed in.');
+    }
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) throw const ValidationException('Enter a name.');
+    final updated = user.copyWith(displayName: trimmed);
+    _users[user.email] = updated;
+    _current = updated;
+    return updated;
+  }
+
+  /// The addresses a reset link was sent to, for tests.
+  final List<String> resetsSent = [];
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    await Future<void>.delayed(delay);
+    final problem = CredentialsValidator.email(email);
+    if (problem != null) throw ValidationException(problem);
+    resetsSent.add(email.trim().toLowerCase());
   }
 
   @override

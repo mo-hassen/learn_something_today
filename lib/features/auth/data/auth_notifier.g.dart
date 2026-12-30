@@ -55,7 +55,7 @@ final class AuthProvider extends $NotifierProvider<Auth, AppUser?> {
   }
 }
 
-String _$authHash() => r'd27d4a086f9855c575a63c477f6fbb0e8937e592';
+String _$authHash() => r'1c788fe9a1fab3d7cd7cae5e36e9e45a7cbd1f93';
 
 /// The signed-in reader, or null for a guest. Signing in is optional: a
 /// guest can read, save and use every feature except cross-device sync.

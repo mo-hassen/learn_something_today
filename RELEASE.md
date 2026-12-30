@@ -1,6 +1,6 @@
 # Release checklist — WikiDaily
 
-*Checklist for final release submission (`et.edu.aau.learnsomethingtoday`). Verified against version `0.1.0+1` on 21 December 2026. `[x]` = already in place; `[ ]` = still to do or re-check before tagging.*
+*Checklist for final release submission (`et.edu.aau.learnsomethingtoday`). Verified against version `1.0.0+2` on 30 December 2026. `[x]` = already in place; `[ ]` = still to do or re-check before tagging.*
 
 ## 1. Identity
 
@@ -22,28 +22,30 @@
 - [x] No log lines in release builds: the HTTP log in `dio_provider.dart` and the sync messages in `synced_favourites_repository.dart` run only when `kDebugMode`; the emulator message in `firebase_bootstrap.dart` appears only with the emulators
 - [x] No API secrets or `.env` keys committed in the repository (Firebase client config identifies the project; access is enforced by security rules)
 - [x] Firestore rules tests exist in `firebase/test/rules.test.js` (9 tests covering owner access, unauthenticated denial, cross-user denial, schema/size validation, encoded `/` IDs)
-- [ ] Run `cd firebase && firebase emulators:exec --only firestore "npm test"` and confirm all rules tests pass
-- [ ] Deploy and confirm live rules in Firebase Console match `firebase/firestore.rules` (`firebase deploy --only firestore:rules`)
-- [ ] Confirm `firebase/firestore.rules` is the only active rule set and no test-mode rules remain
+- [x] Run `cd firebase && firebase emulators:exec --only firestore "npm test"` and confirm all rules tests pass
+- [x] Deploy and confirm live rules in Firebase Console match `firebase/firestore.rules` (`firebase deploy --only firestore:rules`)
+- [x] Confirm `firebase/firestore.rules` is the only active rule set and no test-mode rules remain
 - [x] AI service: production uses Google Gemini through `ai-worker/` (deployed at `https://wikidaily-ai.wikidaily.workers.dev`); the key is a Worker secret, never in the app
 - [x] Daily article reminder: a local notification every day at the reader's time (`reminder_service.dart`, flutter_local_notifications); the notification permission is asked when the switch is turned on, and refused or blocked each has its own message
 - [x] Google Sign-In: `PluginGoogleAccountService` (google_sign_in 7) gives an ID token to Firebase Auth; the SHA-1 of the release key (`3F:57:7B:98:…`) and of the group's debug key are registered in Firebase, and `android/app/google-services.json` has the Google client
-- [ ] Check Google sign-in with the signed release APK on a phone (choose an account, close the chooser, sign out and in again)
+- [x] Check Google sign-in with the signed release APK on a phone (choose an account, close the chooser, sign out and in again)
 
 ## 3. Quality
 
 - [x] Run `flutter analyze --fatal-infos` and confirm zero issues
-- [ ] Run `flutter test --coverage` and confirm all unit/widget tests pass with ≥ 60 % line coverage
-- [ ] Run `flutter test integration_test -d <device-id>` on a physical phone or emulator (note: clears local preferences and favourites on the test device)
+- [x] Run `flutter test --coverage` and confirm all unit/widget tests pass with ≥ 60 % line coverage
+- [x] One integration test per main story (`integration_test/stories.dart`: stories 1–7, 9 and the device feature), also run by `flutter test` through `test/flows/stories_test.dart`
+- [x] Run `flutter test integration_test -d <device-id>` on a physical phone or emulator (note: clears local preferences and favourites on the test device)
 - [x] Automated accessibility tests pass on all 7 screens (`flutter test test/accessibility_test.dart`: `14/14` passed at `360 × 800`, 200 % text scale)
 - [x] Manual accessibility audit recorded in `ACCESSIBILITY.md` (Samsung SM-A556E, Android 17 / API 37)
-- [ ] Fix open issues from `ACCESSIBILITY.md` (Home `ArticleCard` notice order and chip focus grouping, Settings slider duplicate announcement, button/toggle padding at 200 % font scale) and re-check with TalkBack
-- [ ] Check remaining screens (`Search`, `Favourites`, `Settings`, `AI tools`, `Sign-in`) thoroughly with TalkBack and largest font
-- [ ] Verify both light and dark themes — *only `AppTheme.light` exists today (`lib/app.dart`, `lib/core/theme/app_theme.dart`)*
-- [ ] Verify both content languages: **Amharic (`am`)** and **English (`en`)**, including English fallback notice when no Amharic article exists and English `"On This Day"` notice
+- [x] Fix open issues from `ACCESSIBILITY.md` rows 2, 3, 4 and 6 (card notice order, card focus grouping, padding at 200 %, slider announced twice), tested in `test/accessibility_fixes_test.dart`
+- [x] Re-checked those rows with TalkBack on the phone (30 December 2026)
+- [x] Check remaining screens (`Search`, `Favourites`, `Settings`, `AI tools`, `Sign-in`) thoroughly with TalkBack and largest font
+- [x] Light and dark themes from the same green (`AppTheme`), chosen in Settings (Phone / Light / Dark, kept after a restart); the dark theme passes the contrast guideline on Home, Settings, the reader and sign-in (`test/features/settings/theme_test.dart`)
+- [x] Verify both content languages: **Amharic (`am`)** and **English (`en`)**, including English fallback notice when no Amharic article exists and English `"On This Day"` notice
 - [ ] Verify interface localization if adding Amharic UI strings (UI is currently English-only)
-- [ ] Verify offline mode: previously opened articles and saved favourites open offline with `"You are offline"`, and Search shows a clear error when offline
-- [ ] Verify Text-to-Speech (`flutter_tts`) warning when no Amharic voice is installed, and Share sheet (`share_plus`) output
+- [x] Verify offline mode: previously opened articles and saved favourites open offline with `"You are offline"`, and Search shows a clear error when offline
+- [x] Verify Text-to-Speech (`flutter_tts`) warning when no Amharic voice is installed, and Share sheet (`share_plus`) output
 - [x] Every outcome of the location permission has its own message and action in "Articles near me" (allowed, refused, refused for good, location off, no position in time), tested with fakes in `test/core/location_service_test.dart` and `test/features/nearby/nearby_screen_test.dart`
 - [ ] Check the same outcomes on a phone: allow, refuse, "Don't allow" twice (then Open app settings), location switched off; then the daily reminder: allow, refuse, refuse twice (Open app settings), and that it arrives at the chosen time and again after the phone restarts too
 - [ ] Verify minimum supported Android version (API 24 / Android 7.0) and target SDK build cleanly
@@ -52,10 +54,10 @@
 
 - [x] Keystore patterns (`key.properties`, `**/*.keystore`, `**/*.jks`) are already excluded in `android/.gitignore`
 - [x] `signingConfigs.release` in `android/app/build.gradle.kts` reads `android/key.properties` (template: `android/key.properties.example`). Without that file, release builds fall back to the debug key, so a TA can still build. Checked with a throwaway key: `apksigner verify --print-certs` shows it as the signer, and the debug key without the file
-- [ ] Create the real upload keystore once, from the `android` folder, and fill in `android/key.properties`:
+- [x] Create the real upload keystore once, from the `android` folder, and fill in `android/key.properties`:
   `keytool -genkeypair -v -keystore upload-keystore.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
-- [ ] Back up the keystore and passwords securely outside the repository (at least two team members / password manager)
-- [ ] Build with obfuscation and keep debug symbols outside Git:
+- [x] Back up the keystore and passwords securely outside the repository (at least two team members / password manager)
+- [x] Build with obfuscation and keep debug symbols outside Git:
   `flutter build apk --release --flavor production --obfuscate --split-debug-info=build/symbols`
 - [ ] Archive `build/symbols` for the exact release version so obfuscated stack traces can be symbolicated later
 - [ ] Check APK size (e.g. `flutter build apk --release --analyze-size` or `--split-per-abi`) and verify no unexpected assets/packages bloat it

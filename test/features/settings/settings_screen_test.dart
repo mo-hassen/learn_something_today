@@ -124,7 +124,18 @@ void main() {
     expect(find.text('Tigist'), findsOneWidget);
     expect(find.text('reader@example.com'), findsOneWidget);
 
+    // Settings → profile → Sign out → confirm.
+
+    await tester.tap(find.text('Tigist'));
+
+    await tester.pumpAndSettle();
+
     await tester.tap(find.text('Sign out'));
+
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+
     await tester.pumpAndSettle();
 
     expect(find.text('You are not signed in'), findsOneWidget);

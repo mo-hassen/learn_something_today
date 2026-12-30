@@ -13,6 +13,35 @@ Milestones 1 and 2. The repository, the Dart package
 > **Course:** Mobile Application Development · Group project (30 %)
 > **Group repo:** one repository shared by all four members
 
+## Screenshots
+
+Taken on a Samsung SM-A556E (Android 17) with the production build, on
+30 December 2026.
+
+| Home | Article | AI: simplify | AI: quiz | Articles near me |
+|---|---|---|---|---|
+| ![Home](docs/screenshots/01-home.png) | ![Article reader](docs/screenshots/02-article-reader.png) | ![Simplified by Gemini](docs/screenshots/03-ai-simplify.png) | ![Quiz](docs/screenshots/04-ai-quiz.png) | ![Articles near me](docs/screenshots/05-articles-near-me.png) |
+
+| Favourites | Settings | Profile | Settings, dark | Home, dark |
+|---|---|---|---|---|
+| ![Favourites](docs/screenshots/06-favourites.png) | ![Settings](docs/screenshots/07-settings.png) | ![Profile](docs/screenshots/08-profile.png) | ![Settings in dark](docs/screenshots/09-settings-dark.png) | ![Home in dark](docs/screenshots/10-home-dark.png) |
+
+## Features
+
+| Feature | User story | How |
+|---|---|---|
+| Article of the day and "On this day" | 1, 4 | Wikipedia REST API (dio), kept in drift |
+| Amharic or English, with English when Amharic has none | 5 | Wikipedia language links, with a notice |
+| Favourites, readable offline | 2, 3 | drift; every opened article is cached too |
+| Favourites on every device of the account | 7 | Firebase Auth (e-mail or Google) and Cloud Firestore |
+| Read aloud and share | 6 | `flutter_tts`, `share_plus` |
+| Simplify an article, take a quiz | 9 | Google Gemini through our Cloudflare Worker (`ai-worker/`), after consent |
+| Articles near me (device feature) | — | approximate location (`geolocator`) and Wikipedia geosearch |
+| Daily reminder | 1 | local notification at the reader's time |
+| Search | 5 | Wikipedia search API |
+| Profile, password reset, delete the account | 7 | Firebase Auth |
+| Light and dark theme, text size | — | shared_preferences |
+
 ## Team
 
 | Name | Student ID | GitHub |
@@ -95,7 +124,7 @@ The Android emulator reaches the computer at `10.0.2.2`, which is the
 default. On a physical phone on the same Wi-Fi as the computer, add the
 computer's address: `--dart-define=DEV_HOST=192.168.1.20`.
 
-### Try the Milestone 2 features
+### Try the features
 
 | What | How |
 |---|---|
@@ -103,7 +132,9 @@ computer's address: `--dart-define=DEV_HOST=192.168.1.20`.
 | English fallback | In Amharic, an article with no Amharic version is shown in English with a notice. |
 | Offline reading (drift) | Open an article, then turn on airplane mode and open it again: it is shown with "You are offline". |
 | Favourites kept after a restart (drift) | Tap the bookmark in an article, close the app completely, open it again: it is in **Favourites**. |
-| Your data | **Settings → Clear saved articles** (favourites stay); signed in: **Sign out** (the account's favourites leave the phone and come back at sign-in) and **Delete my account** (account and its favourites, after a confirmation). |
+| Profile and your data | Signed in: tap your name at the top of **Settings** for the **Profile**: name, e-mail, favourites and quizzes; **Change name**, **Change password** (a link by e-mail), **Sign out** and **Delete my account**, each after a confirmation. **Settings → Clear saved articles** (favourites stay). |
+| Forgot password | **Sign in → Forgot password?** sends a reset link to the address. |
+| Theme | **Settings → Reading → Theme**, right of Language: the three icons are as the phone, light and dark. |
 | Settings kept after a restart (shared_preferences) | Change the language or text size in **Settings**, close and reopen the app. |
 | Sign-in (Firebase Auth) | **Settings → Sign in → Create a new account** with any e-mail address and at least a 6-character password, or **Continue with Google** (see below). |
 | Sync (Cloud Firestore) | Signed in, save an article; sign in with the same account on another phone: it appears there. |
@@ -142,11 +173,18 @@ keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -sto
 The development flavour (`.dev`) never offers working Google sign-in:
 its demo Firebase project has no Google client.
 
-### Integration test (on a phone or emulator)
+### Integration tests (on a phone or emulator)
 
 ```bash
 flutter test integration_test -d <device id>
 ```
+
+`integration_test/stories_test.dart` has one test per main user story
+(stories 1–7 and 9 of `PROPOSAL.md`, and "Articles near me"), on the
+phone's real database and preference store; `app_test.dart` checks that a
+favourite and the language survive a restart. The same stories also run on
+the computer as part of `flutter test` (`test/flows/stories_test.dart`), so
+CI runs them on every pull request.
 
 It saves an article and changes the language, restarts the app inside the
 test, and checks that both are still there. It needs neither internet nor
@@ -183,6 +221,51 @@ Feature-first: `lib/core` holds what several features share,
 `lib/features/<feature>/{domain,data,presentation}` the rest. Screens
 depend only on repository interfaces through Riverpod providers.
 
+```mermaid
+flowchart TB
+  subgraph presentation["presentation (widgets)"]
+    Home[Home] --- Reader[Article reader] --- Fav[Favourites]
+    Search[Search] --- Settings[Settings] --- Profile[Profile]
+    AI[AI tools] --- Near[Articles near me] --- SignIn[Sign-in]
+  end
+  subgraph state["state (Riverpod providers and notifiers)"]
+    P1[articles providers] --- P2[favourites] --- P3[auth]
+    P4[settings and reminder] --- P5[AI notifiers] --- P6[nearby]
+  end
+  subgraph data["data (repository interfaces and their implementations)"]
+    AR[ArticlesRepository: CachedArticlesRepository + WikipediaArticlesRepository]
+    FR[FavouritesRepository: Drift / Synced with Firestore]
+    AuthR[AuthRepository: FirebaseAuthRepository + GoogleAccountService]
+    AIR[AiRepository: CachedAiRepository + GuardedAiRepository + WorkerAiRepository]
+    SR[SettingsRepository and AiStore: shared_preferences]
+    DS[LocationService, ReminderService, ReadAloudService, ShareService]
+  end
+  subgraph sources["sources"]
+    Drift[(drift / SQLite)]
+    Prefs[(shared_preferences)]
+    Wiki[Wikipedia REST and Action APIs]
+    FB[Firebase Auth and Cloud Firestore]
+    Worker[ai-worker on Cloudflare]
+    Gemini[Google Gemini]
+    Phone[phone: location, notifications, TTS, share sheet]
+  end
+  presentation --> state --> data
+  AR --> Wiki
+  AR --> Drift
+  FR --> Drift
+  FR --> FB
+  AuthR --> FB
+  AIR --> Worker --> Gemini
+  SR --> Prefs
+  DS --> Phone
+```
+
+Two build flavours change only the sources: `production` uses the ones
+above; `development` uses the Firebase emulators and the local stand-in
+`tool/dev_wikipedia_server.dart` for Wikipedia and the AI (see
+`lib/core/config/app_config.dart`). Design decisions and their reasons are
+in [`DECISIONS.md`](DECISIONS.md).
+
 | Data | Interface | In the app | Stored in |
 |---|---|---|---|
 | Articles, "On This Day" | `ArticlesRepository` | `CachedArticlesRepository` around `WikipediaArticlesRepository` (dio) | Wikipedia REST & Action APIs, cached in drift |
@@ -190,6 +273,8 @@ depend only on repository interfaces through Riverpod providers.
 | Account | `AuthRepository` | `FirebaseAuthRepository` | Firebase Authentication |
 | Settings | `SettingsRepository` | `SharedPrefsSettingsRepository` | shared_preferences |
 | Read aloud, share | `ReadAloudService`, `ShareService` | `flutter_tts`, `share_plus` | — |
+| AI tools | `AiRepository`, `AiStore` | `CachedAiRepository` → `GuardedAiRepository` → `WorkerAiRepository` (dio) | `ai-worker/` and Gemini; answers cached on the phone and at Cloudflare |
+| Daily reminder | `ReminderService` | `LocalReminderService` (flutter_local_notifications) | the phone's notification scheduler |
 | Articles near me | `LocationService`, `NearbyRepository` | `GeolocatorLocationService` (geolocator), `WikipediaNearbyRepository` (dio, Wikipedia geosearch) | — (the position is not stored) |
 
 The plan for Milestone 2 is in

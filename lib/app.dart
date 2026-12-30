@@ -17,9 +17,14 @@ class WikiDailyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     final fontScale = ref.watch(settingsProvider.select((s) => s.fontScale));
+    final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
     return MaterialApp.router(
       title: 'WikiDaily',
+      // No "DEBUG" ribbon in debug builds; release builds never show it.
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: themeMode,
       routerConfig: router,
       // The text size chosen in the settings applies to every screen, on
       // top of the size the reader set for the whole phone.

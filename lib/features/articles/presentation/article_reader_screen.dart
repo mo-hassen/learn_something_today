@@ -15,6 +15,9 @@ import 'widgets/language_toggle.dart';
 import 'widgets/offline_notice.dart';
 
 /// The full text of one article, in the language named by the route.
+/// Shown when the reader leaves an article while it is read aloud.
+const readingStoppedMessage = 'Reading aloud stopped.';
+
 class ArticleReaderScreen extends ConsumerWidget {
   const ArticleReaderScreen({
     required this.articleId,
@@ -28,38 +31,58 @@ class ArticleReaderScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final article = ref.watch(articleProvider(articleId, language));
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          article.value?.title ?? 'Article',
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          if (article.value case final loaded?) ...[
-            _ReadAloudButton(article: loaded),
-            _ShareButton(article: loaded),
-            _BookmarkButton(article: loaded),
+    // Leaving the article stops reading aloud (the notifier is disposed);
+    // say so, as a tester was not sure it had stopped (USER_TEST.md).
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop && ref.read(readingAloudProvider)) {
+          ScaffoldMessenger.maybeOf(
+            context,
+          )?.showSnackBar(const SnackBar(content: Text(readingStoppedMessage)));
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            article.value?.title ?? 'Article',
+            overflow: TextOverflow.ellipsis,
+          ),
+          actions: [
+            if (article.value case final loaded?) ...[
+              _ReadAloudButton(article: loaded),
+              _ShareButton(article: loaded),
+              _BookmarkButton(article: loaded),
+            ],
           ],
-        ],
-      ),
-      body: AsyncBody(
-        value: article,
-        onRetry: () => ref.invalidate(articleProvider(articleId, language)),
-        data: (article) => _ArticleBody(article: article, requested: language),
-      ),
-      bottomNavigationBar: article.hasValue
-          ? SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: FilledButton.tonalIcon(
-                  onPressed: () =>
-                      context.push(Routes.aiToolsFor(articleId, language)),
-                  icon: const Icon(Icons.auto_awesome),
-                  label: const Text('Simplify or take a quiz'),
+        ),
+        body: AsyncBody(
+          value: article,
+          onRetry: () => ref.invalidate(articleProvider(articleId, language)),
+          data: (article) =>
+              _ArticleBody(article: article, requested: language),
+        ),
+        bottomNavigationBar: article.hasValue
+            ? SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: FilledButton.tonalIcon(
+                    // Room for the label at large text sizes (row 4).
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
+                    ),
+                    onPressed: () =>
+                        context.push(Routes.aiToolsFor(articleId, language)),
+                    icon: const Icon(Icons.auto_awesome),
+                    label: const Text('Simplify or take a quiz'),
+                  ),
                 ),
-              ),
-            )
-          : null,
+              )
+            : null,
+      ),
     );
   }
 }

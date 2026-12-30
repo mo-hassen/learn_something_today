@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learn_something_today/core/database/app_database.dart';
 import 'package:learn_something_today/core/domain/article_language.dart';
@@ -258,6 +259,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tapTab(tester, 'Settings');
+      // The account actions are on the profile page.
+      await tester.tap(find.text('a@example.com'));
+      await tester.pumpAndSettle();
     }
 
     testWidgets('sign-out removes the account\'s favourites from the phone', (
@@ -270,6 +274,11 @@ void main() {
       await favs.add(favourite('Gondar')); // saved as a guest
 
       await tester.tap(find.text('Sign out'));
+
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+
       await tester.pumpAndSettle();
 
       expect((await favs.loadAll()).single.articleId, 'Gondar');
@@ -299,6 +308,7 @@ void main() {
       expect(containerOf(tester).read(authProvider), isNull);
       expect(await favs.loadAll(), isEmpty);
       expect(find.text('Your account was deleted.'), findsOneWidget);
+      // Back on Settings, as a guest.
       expect(find.text('You are not signed in'), findsOneWidget);
     });
 
@@ -316,6 +326,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tapTab(tester, 'Settings');
+      // The account actions are on the profile page.
+      await tester.tap(find.text('a@example.com'));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Delete my account'));
       await tester.pumpAndSettle();
