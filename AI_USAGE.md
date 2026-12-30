@@ -144,25 +144,25 @@ read it line by line, ran `flutter analyze --fatal-infos` and
 ## Final submission
 
 Tool: **Kiro** (AI coding agent in the Kiro IDE), in one long session on
-30 December 2026. The member who owns each part reviews it in its pull
-request and fills in the **Member** column before the `final` tag.
+30 December 2026. The **Member (PR)** column names who authored the file in the
+final-submission pull requests (#65 to #68) and who reviewed it.
 Levels as above: **2** the tool drafted, we reviewed and changed it;
 **3** the tool wrote it, we checked it by running it.
 
 | File / function | Member (PR) | AI-use level | What the tool produced | What we changed or decided | How we verified it |
 |---|---|---|---|---|---|
-| `.github/workflows/ci.yml`, `tool/coverage_summary.py --min` | | 3 | the CI workflow (analyze, test, 60 % coverage, rules tests, Worker tests) | kept Flutter 3.47.7 as the course asks | each step run locally; CI on the pull request |
-| `tool/make_icon.py`, `assets/icon/`, splash | | 2 | the drawing script for the icon and the splash images | chose the name WikiDaily, the design (5 drafts, then green sky, green cover, book raised), removed the green curls | looked at it on the phone's home screen |
-| `lib/core/config/app_config.dart`, flavours in `build.gradle.kts`, `tool/dev_wikipedia_server.dart` | | 3 | the flavour setup, the demo Firebase project and the local Wikipedia stand-in | chose option (b), the demo project (DECISIONS.md 2) | both APKs inspected with `aapt`; tests against the stand-in |
-| release signing in `build.gradle.kts`, `key.properties.example` | | 3 | reading the key from `key.properties` | made the keystore ourselves and keep its backup | `apksigner verify` shows our key |
-| `lib/core/device/location_service.dart`, `lib/features/nearby/` | | 3 | location service, geosearch repository and screen, one message per permission outcome | chose this over shake (DECISIONS.md 3) | 35 tests; every outcome tried on the phone |
-| `ai-worker/`, `worker_ai_repository.dart`, `GuardedAiRepository`, `CachedAiRepository`, `ai_store.dart` | | 3 | the Worker, the app's client, the checks of answers and the caches | made the Gemini key and the Cloudflare account; asked for the free tier to last | 27 Worker tests; real requests to the deployed Worker in English and Amharic |
-| `lib/core/device/reminder_service.dart`, `reminder_notifier.dart` | | 3 | the daily reminder with the notification permission | — | 30 tests; a reminder received on the phone |
-| `google_account_service.dart`, `signInWithGoogle` | | 2 | Google sign-in through Firebase Auth | registered the two SHA-1 keys and turned on Google in the console | signed in with Google on the phone |
-| `profile_screen.dart`, the Settings sections, password reset, account deletion, clearing the cache | | 3 | the profile page and the privacy controls | asked for the profile, the reset, the theme and the confirmation before sign-out; placed the theme next to the language | 40 tests; tried on the phone |
-| `accessibility_fixes_test.dart`, `article_card.dart`, slider | | 2 | fixes for rows 2, 3, 4 and 6 of `ACCESSIBILITY.md` | — | 6 tests; TalkBack on the phone |
-| `integration_test/stories.dart` | | 3 | one test per main story, also run by `flutter test` | — | all pass with `flutter test`; they found the sign-out bug below |
-| `AI_FEATURE.md`, `DECISIONS.md`, `PRIVACY.md` updates, README sections | | 2 | drafts | checked each statement against the app; prices read on Google's page | read by the group |
+| `.github/workflows/ci.yml`, `tool/coverage_summary.py --min` | Mohammed (#65), reviewed by Nahom | 3 | the CI workflow (analyze, test, 60 % coverage, rules tests, Worker tests) | kept Flutter 3.47.7 as the course asks | each step run locally; CI on the pull request |
+| `tool/make_icon.py`, `assets/icon/`, splash | Mohammed (#65), reviewed by Nahom | 2 | the drawing script for the icon and the splash images | chose the name WikiDaily, the design (5 drafts, then green sky, green cover, book raised), removed the green curls | looked at it on the phone's home screen |
+| `lib/core/config/app_config.dart`, flavours in `build.gradle.kts`, `tool/dev_wikipedia_server.dart` | Mohammed (#65), reviewed by Nahom | 3 | the flavour setup, the demo Firebase project and the local Wikipedia stand-in | chose option (b), the demo project (DECISIONS.md 2) | both APKs inspected with `aapt`; tests against the stand-in |
+| release signing in `build.gradle.kts`, `key.properties.example` | Mohammed (#65), reviewed by Nahom | 3 | reading the key from `key.properties` | made the keystore ourselves and keep its backup | `apksigner verify` shows our key |
+| `lib/core/device/location_service.dart`, `lib/features/nearby/` | Sead (#66), reviewed by Melkamu | 3 | location service, geosearch repository and screen, one message per permission outcome | chose this over shake (DECISIONS.md 3) | 35 tests; every outcome tried on the phone |
+| `ai-worker/`, `worker_ai_repository.dart`, `GuardedAiRepository`, `CachedAiRepository`, `ai_store.dart` | Sead (#66), reviewed by Melkamu | 3 | the Worker, the app's client, the checks of answers and the caches | made the Gemini key and the Cloudflare account; asked for the free tier to last | 27 Worker tests; real requests to the deployed Worker in English and Amharic |
+| `lib/core/device/reminder_service.dart`, `reminder_notifier.dart` | Nahom (#67), reviewed by Melkamu | 3 | the daily reminder with the notification permission | — | 30 tests; a reminder received on the phone |
+| `google_account_service.dart`, `signInWithGoogle` | Nahom (#67), reviewed by Melkamu | 2 | Google sign-in through Firebase Auth | registered the two SHA-1 keys and turned on Google in the console | signed in with Google on the phone |
+| `profile_screen.dart`, the Settings sections, password reset, account deletion, clearing the cache | Melkamu (#68), reviewed by Sead; account deletion and clearing the cache: Nahom (#67) | 3 | the profile page and the privacy controls | asked for the profile, the reset, the theme and the confirmation before sign-out; placed the theme next to the language | 40 tests; tried on the phone |
+| `accessibility_fixes_test.dart`, `article_card.dart`, slider | Melkamu (#68), reviewed by Sead | 2 | fixes for rows 2, 3, 4 and 6 of `ACCESSIBILITY.md` | — | 6 tests; TalkBack on the phone |
+| `integration_test/stories.dart` | Melkamu (#68), reviewed by Sead | 3 | one test per main story, also run by `flutter test` | — | all pass with `flutter test`; they found the sign-out bug below |
+| `AI_FEATURE.md`, `DECISIONS.md`, `PRIVACY.md` updates, README sections | `AI_FEATURE.md`: Sead (#66); the rest: Melkamu (#68), reviewed by Sead | 2 | drafts | checked each statement against the app; prices read on Google's page | read by the group |
 
 ### Problems found in AI output (final submission)
 
