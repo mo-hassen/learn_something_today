@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/domain/article_language.dart';
 import '../../../core/network/app_exception.dart';
@@ -145,7 +146,10 @@ class InMemoryArticlesRepository implements ArticlesRepository {
 @Riverpod(keepAlive: true)
 ArticlesRepository articlesRepository(Ref ref) {
   return CachedArticlesRepository(
-    remote: WikipediaArticlesRepository(ref.watch(dioProvider)),
+    remote: WikipediaArticlesRepository(
+      ref.watch(dioProvider),
+      wikipediaUrl: ref.watch(appConfigProvider).wikipediaUrl,
+    ),
     cache: DriftArticleCache(ref.watch(appDatabaseProvider)),
   );
 }

@@ -210,7 +210,7 @@ Future<void> pumpApp(
         ),
       ],
       retry: (retryCount, error) => null, // no automatic retries in tests
-      child: const LearnSomethingTodayApp(),
+      child: const WikiDailyApp(),
     ),
   );
   if (settle) {

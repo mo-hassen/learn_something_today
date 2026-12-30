@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -6,6 +8,16 @@ plugins {
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The upload key that signs release builds. android/key.properties and the
+// keystore are never committed (android/.gitignore); see RELEASE.md for how
+// to make them. Without the file, release builds are signed with the debug
+// key, so a TA can still run `flutter run --release`.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { stream -> load(stream) }
+}
+val hasReleaseKey = keystoreProperties.getProperty("storeFile") != null
 
 android {
     namespace = "et.edu.aau.learnsomethingtoday"
@@ -32,11 +44,43 @@ android {
         versionName = flutter.versionName
     }
 
+    // Two builds of the same app, each with its own application id, so both
+    // can be installed on one phone (flutter run --flavor <name>):
+    // - development: Firebase emulators and the local Wikipedia stand-in.
+    //   Its Firebase settings are in src/development/google-services.json,
+    //   for the emulator-only project demo-wikidaily.
+    // - production: the real Firebase project and the real Wikipedia, with
+    //   android/app/google-services.json.
+    // The Dart side reads the name as appFlavor (lib/core/config/app_config.dart).
+    flavorDimensions += "environment"
+    productFlavors {
+        create("development") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            manifestPlaceholders["appName"] = "WikiDaily Dev"
+        }
+        create("production") {
+            dimension = "environment"
+            manifestPlaceholders["appName"] = "WikiDaily"
+        }
+    }
+
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                // storeFile is relative to android/app, e.g. ../upload-keystore.jks
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
         }
     }
 }

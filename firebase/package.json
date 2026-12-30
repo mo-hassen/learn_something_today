@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "test": "jest --runInBand --testTimeout=30000",
-    "emulate": "firebase emulators:start --only auth,firestore"
+    "emulate": "firebase emulators:start --only auth,firestore --project demo-wikidaily"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",

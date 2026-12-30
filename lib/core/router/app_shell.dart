@@ -8,7 +8,7 @@ class AppShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
   static const _titles = [
-    'Learn Something Today',
+    'WikiDaily',
     'Search',
     'Favourites',
     'Settings',

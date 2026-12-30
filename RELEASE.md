@@ -1,4 +1,4 @@
-# Release checklist — Learn Something Today
+# Release checklist — WikiDaily
 
 *Checklist for final release submission (`et.edu.aau.learnsomethingtoday`). Verified against version `0.1.0+1` on 21 December 2026. `[x]` = already in place; `[ ]` = still to do or re-check before tagging.*
 
@@ -6,20 +6,20 @@
 
 - [x] Android `applicationId` and iOS bundle ID set to `et.edu.aau.learnsomethingtoday` (`android/app/build.gradle.kts`, `ios/Runner.xcodeproj/project.pbxproj`)
 - [x] Version and build number set in `pubspec.yaml` (`0.1.0+1`; iOS/Android read it automatically)
-- [ ] Bump version and build number for the final release (e.g. `1.0.0+2`)
-- [ ] Align `ApiConfig.userAgent` version (`LearnSomethingToday/0.2` in `lib/core/network/api_config.dart`) with `pubspec.yaml`
-- [ ] Change Android `android:label` from `learn_something_today` to `Learn Something Today` (`android/app/src/main/AndroidManifest.xml`; iOS `CFBundleDisplayName` is already set)
-- [ ] Replace default Flutter launcher icon (`android/app/src/main/res/mipmap-*`, `ios/Runner/Assets.xcassets/AppIcon.appiconset`)
-- [ ] Replace default Flutter splash screen (`android/app/src/main/res/drawable*/launch_background.xml`, `ios/Runner/Base.lproj/LaunchScreen.storyboard`)
+- [x] Version `1.0.0+2` in `pubspec.yaml` (version name `1.0.0`, build number 2)
+- [x] The User-Agent sent to Wikipedia is `WikiDaily/1.0.0`, built from `ApiConfig.appVersion`; `test/core/network_test.dart` fails if it differs from the version in `pubspec.yaml`
+- [x] The app is called **WikiDaily**: Android `android:label` (`android/app/src/main/AndroidManifest.xml`), iOS `CFBundleDisplayName` and `CFBundleName` (`ios/Runner/Info.plist`), `MaterialApp.title` and the Home app bar. The application id stays `et.edu.aau.learnsomethingtoday`, the id the Firebase app is registered with
+- [x] App icon: an open book with a green cover and the sun rising behind it, on a sky from orange at the top to the theme green at the bottom. Drawn by `tool/make_icon.py` into `assets/icon/`, then `dart run flutter_launcher_icons` writes the Android icons (with an adaptive icon for Android 8 and later) and the iOS icons
+- [x] Splash screen: the icon's sun and book on the icon's green (`#2E7D32`). Images from `tool/make_icon.py`; `dart run flutter_native_splash:create` writes the Android (including the Android 12 splash API) and iOS launch screens
 
 ## 2. Configuration
 
-- [ ] Add `development` (Firebase emulators) and `production` (live endpoints) build flavours — *none configured yet*
+- [x] Two flavours in `android/app/build.gradle.kts`: `development` (`et.edu.aau.learnsomethingtoday.dev`, "WikiDaily Dev", Firebase emulators with the demo project `demo-wikidaily`, the local Wikipedia stand-in `tool/dev_wikipedia_server.dart`) and `production` (`et.edu.aau.learnsomethingtoday`, "WikiDaily", the real Firebase project and Wikipedia). `flutter run` without `--flavor` builds production
 - [x] Production API endpoints use HTTPS (`https://en.wikipedia.org` and `https://am.wikipedia.org`: `/api/rest_v1/feed/featured/…`, `/api/rest_v1/feed/onthisday/events/…`, `/w/api.php`, `/w/rest.php/v1/search/page`)
 - [x] Firebase project configured as `learn-something-today-565` (Spark plan, Auth e-mail/password + Cloud Firestore; `firebase/.firebaserc`, `lib/core/firebase/firebase_options.dart`)
-- [x] Emulator switch (`--dart-define=USE_FIREBASE_EMULATOR=true`) defaults to `false` (`lib/core/firebase/firebase_bootstrap.dart`)
+- [x] Only the development flavour uses the Firebase emulators; the production build always uses the real project (`AppConfig.usesFirebaseEmulators` in `lib/core/config/app_config.dart`, tested in `test/core/app_config_test.dart`)
 - [x] HTTP request logs in `lib/core/network/dio_provider.dart` run only when `kDebugMode` is true
-- [ ] Remove or guard `debugPrint` calls in release builds if not wanted (e.g. `lib/features/favourites/data/synced_favourites_repository.dart`)
+- [x] No log lines in release builds: the HTTP log in `dio_provider.dart` and the sync messages in `synced_favourites_repository.dart` run only when `kDebugMode`; the emulator message in `firebase_bootstrap.dart` appears only with the emulators
 - [x] No API secrets or `.env` keys committed in the repository (Firebase client config identifies the project; access is enforced by security rules)
 - [x] Firestore rules tests exist in `firebase/test/rules.test.js` (9 tests covering owner access, unauthenticated denial, cross-user denial, schema/size validation, encoded `/` IDs)
 - [ ] Run `cd firebase && firebase emulators:exec --only firestore "npm test"` and confirm all rules tests pass
@@ -47,10 +47,12 @@
 ## 4. Build
 
 - [x] Keystore patterns (`key.properties`, `**/*.keystore`, `**/*.jks`) are already excluded in `android/.gitignore`
-- [ ] Create a release upload keystore and configure `signingConfigs.release` in `android/app/build.gradle.kts` (currently signed with debug keys)
+- [x] `signingConfigs.release` in `android/app/build.gradle.kts` reads `android/key.properties` (template: `android/key.properties.example`). Without that file, release builds fall back to the debug key, so a TA can still build. Checked with a throwaway key: `apksigner verify --print-certs` shows it as the signer, and the debug key without the file
+- [ ] Create the real upload keystore once, from the `android` folder, and fill in `android/key.properties`:
+  `keytool -genkeypair -v -keystore upload-keystore.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
 - [ ] Back up the keystore and passwords securely outside the repository (at least two team members / password manager)
 - [ ] Build with obfuscation and keep debug symbols outside Git:
-  `flutter build apk --release --obfuscate --split-debug-info=build/symbols`
+  `flutter build apk --release --flavor production --obfuscate --split-debug-info=build/symbols`
 - [ ] Archive `build/symbols` for the exact release version so obfuscated stack traces can be symbolicated later
 - [ ] Check APK size (e.g. `flutter build apk --release --analyze-size` or `--split-per-abi`) and verify no unexpected assets/packages bloat it
 - [ ] Install and smoke-test the **release** APK (not debug) on a physical phone: sign up, save/sync favourite, switch AM/EN, offline open, TTS, share

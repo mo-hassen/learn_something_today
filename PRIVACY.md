@@ -1,10 +1,10 @@
-# Privacy policy and data safety — Learn Something Today
+# Privacy policy and data safety — WikiDaily
 
 *Verified against app version `0.1.0+1` (`et.edu.aau.learnsomethingtoday`, Firebase project `learn-something-today-565`) on 21 December 2026.*
 
 ## Privacy policy
 
-1. **Who we are.** **Learn Something Today** is a student project for the Mobile Application Development course at Addis Ababa University (Mohammed Hassen, Sead Bushra, Nahom Solomon, Melkamu Gatew). Questions or data requests: `mohammedhassen1829@gmail.com`.
+1. **Who we are.** **WikiDaily** (until December 2026 called *Learn Something Today*) is a student project for the Mobile Application Development course at Addis Ababa University (Mohammed Hassen, Sead Bushra, Nahom Solomon, Melkamu Gatew). Questions or data requests: `mohammedhassen1829@gmail.com`.
 2. **What the app collects.** You can use the app as a guest with no account. If you create an account to sync favourites, it collects your **e-mail address**, **password** (hashed by Firebase; we never see it), optional **display name** (defaults to the part of your e-mail before `@`), and your **saved favourite articles** (ID, save time, and article text/metadata). Online browsing and search also send the **date**, **article title**, **language** (`am`/`en`), and **search words** to Wikipedia. We collect no location, contacts, photos, mic/camera data, ads IDs, analytics, or crash reports.
 3. **Why.** Account data creates and restores your sign-in. Saved favourites sync your bookmarks across devices for offline reading. Dates, titles, language, and search words fetch Wikipedia content.
 4. **Where it is stored, and who can see it.** Accounts live in **Google Firebase Authentication**. Synced favourites live in **Google Cloud Firestore** at `users/{uid}/favourites/{encodedArticleId}`; security rules (`firebase/firestore.rules`) allow only the signed-in owner to read or write them (all other paths are closed). Reading cache, local favourites, and settings stay only on your phone.

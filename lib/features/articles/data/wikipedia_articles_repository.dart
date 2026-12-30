@@ -26,11 +26,19 @@ import 'wikipedia_title.dart';
 /// translate failures into an [AppException]. Nothing above this class
 /// sees dio or the JSON.
 class WikipediaArticlesRepository implements ArticlesRepository {
-  WikipediaArticlesRepository(this._dio, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  WikipediaArticlesRepository(
+    this._dio, {
+    DateTime Function()? clock,
+    String Function(ArticleLanguage)? wikipediaUrl,
+  }) : _clock = clock ?? DateTime.now,
+       _wikipediaUrl = wikipediaUrl ?? ApiConfig.wikipediaUrl;
 
   final Dio _dio;
   final DateTime Function() _clock;
+
+  /// Where each Wikipedia edition is: the real one, or the local stand-in
+  /// of the development flavour (see AppConfig.wikipediaUrl).
+  final String Function(ArticleLanguage) _wikipediaUrl;
 
   /// How many "On This Day" events the home screen shows.
   static const factsShown = 5;
@@ -66,7 +74,7 @@ class WikipediaArticlesRepository implements ArticlesRepository {
       final month = _two(date.month);
       final day = _two(date.day);
       final json = await _getJson(
-        '${ApiConfig.wikipediaUrl(ArticleLanguage.en)}'
+        '${_wikipediaUrl(ArticleLanguage.en)}'
         '/api/rest_v1/feed/onthisday/events/$month/$day',
       );
       final feed = OnThisDayFeedDto.fromJson(json);
@@ -89,7 +97,7 @@ class WikipediaArticlesRepository implements ArticlesRepository {
     if (text.isEmpty) return Future.value(const []);
     return _guard(() async {
       final json = await _getJson(
-        '${ApiConfig.wikipediaUrl(language)}/w/rest.php/v1/search/page',
+        '${_wikipediaUrl(language)}/w/rest.php/v1/search/page',
         query: {'q': text, 'limit': searchLimit},
       );
       final response = SearchResponseDto.fromJson(json);
@@ -106,7 +114,7 @@ class WikipediaArticlesRepository implements ArticlesRepository {
   Future<WikipediaTitle?> _featuredTitle(DateTime date) async {
     try {
       final json = await _getJson(
-        '${ApiConfig.wikipediaUrl(ArticleLanguage.en)}'
+        '${_wikipediaUrl(ArticleLanguage.en)}'
         '/api/rest_v1/feed/featured/'
         '${date.year}/${_two(date.month)}/${_two(date.day)}',
       );
@@ -167,7 +175,7 @@ class WikipediaArticlesRepository implements ArticlesRepository {
     required ArticleLanguage linkTo,
   }) {
     return _getJson(
-      '${ApiConfig.wikipediaUrl(title.language)}/w/api.php',
+      '${_wikipediaUrl(title.language)}/w/api.php',
       query: {
         'action': 'query',
         'format': 'json',

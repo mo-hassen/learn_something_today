@@ -34,11 +34,16 @@ firebase deploy --only firestore:rules
 
 ## Run the app against the emulators
 
+The development flavour always uses the emulators, with the emulator-only
+project `demo-wikidaily`; the production flavour never does.
+
 ```bash
 cd firebase
-firebase emulators:start --only auth,firestore
+npm run emulate          # Auth and Firestore for the project demo-wikidaily
 # in a second terminal, from the project root:
-flutter run --dart-define=USE_FIREBASE_EMULATOR=true
+dart run tool/dev_wikipedia_server.dart
+# in a third terminal, from the project root:
+flutter run --flavor development
 # on a physical phone on the same Wi-Fi, add the computer's address:
-#   --dart-define=FIREBASE_EMULATOR_HOST=192.168.1.20
+#   --dart-define=DEV_HOST=192.168.1.20
 ```
