@@ -8,17 +8,23 @@ part of 'ai_notifiers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Whether the reader agreed to the AI notice. The AI buttons stay hidden
-/// until this is true. Kept for the session; Milestone 2 stores it.
+/// Whether the reader agreed to the AI notice for the provider in use.
+/// The AI buttons stay hidden until this is true. Kept on the phone, so
+/// the reader is not asked on every visit; agreeing to one provider does
+/// not count for another.
 
 @ProviderFor(AiConsent)
 final aiConsentProvider = AiConsentProvider._();
 
-/// Whether the reader agreed to the AI notice. The AI buttons stay hidden
-/// until this is true. Kept for the session; Milestone 2 stores it.
+/// Whether the reader agreed to the AI notice for the provider in use.
+/// The AI buttons stay hidden until this is true. Kept on the phone, so
+/// the reader is not asked on every visit; agreeing to one provider does
+/// not count for another.
 final class AiConsentProvider extends $NotifierProvider<AiConsent, bool> {
-  /// Whether the reader agreed to the AI notice. The AI buttons stay hidden
-  /// until this is true. Kept for the session; Milestone 2 stores it.
+  /// Whether the reader agreed to the AI notice for the provider in use.
+  /// The AI buttons stay hidden until this is true. Kept on the phone, so
+  /// the reader is not asked on every visit; agreeing to one provider does
+  /// not count for another.
   AiConsentProvider._()
     : super(
         from: null,
@@ -46,10 +52,12 @@ final class AiConsentProvider extends $NotifierProvider<AiConsent, bool> {
   }
 }
 
-String _$aiConsentHash() => r'5396b77509d6be4fad4fec2560eba6207e8cd27f';
+String _$aiConsentHash() => r'80765edc1f7743b9170c7ea1282bcc54e9ef747a';
 
-/// Whether the reader agreed to the AI notice. The AI buttons stay hidden
-/// until this is true. Kept for the session; Milestone 2 stores it.
+/// Whether the reader agreed to the AI notice for the provider in use.
+/// The AI buttons stay hidden until this is true. Kept on the phone, so
+/// the reader is not asked on every visit; agreeing to one provider does
+/// not count for another.
 
 abstract class _$AiConsent extends $Notifier<bool> {
   bool build();
@@ -149,7 +157,7 @@ final class QuizMakerProvider extends $AsyncNotifierProvider<QuizMaker, Quiz?> {
   QuizMaker create() => QuizMaker();
 }
 
-String _$quizMakerHash() => r'edd5293c1254d5ce671cff35783884a80be91dbd';
+String _$quizMakerHash() => r'5d0e8a8ea1432666814e4cb4e353d97ef2605bc0';
 
 /// The quiz for an article, built on request in the same way.
 
@@ -171,15 +179,15 @@ abstract class _$QuizMaker extends $AsyncNotifier<Quiz?> {
   }
 }
 
-/// Finished quizzes, kept on the device.
+/// Finished quizzes, kept on the device (never sent anywhere).
 
 @ProviderFor(QuizResults)
 final quizResultsProvider = QuizResultsProvider._();
 
-/// Finished quizzes, kept on the device.
+/// Finished quizzes, kept on the device (never sent anywhere).
 final class QuizResultsProvider
     extends $NotifierProvider<QuizResults, List<QuizResult>> {
-  /// Finished quizzes, kept on the device.
+  /// Finished quizzes, kept on the device (never sent anywhere).
   QuizResultsProvider._()
     : super(
         from: null,
@@ -207,9 +215,9 @@ final class QuizResultsProvider
   }
 }
 
-String _$quizResultsHash() => r'a10846fe295d69e4c74c0d1722d2a39dc49ae50f';
+String _$quizResultsHash() => r'2027a77920746f2577b1700f97f1ae6e065960a9';
 
-/// Finished quizzes, kept on the device.
+/// Finished quizzes, kept on the device (never sent anywhere).
 
 abstract class _$QuizResults extends $Notifier<List<QuizResult>> {
   List<QuizResult> build();

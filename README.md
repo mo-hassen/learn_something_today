@@ -108,6 +108,20 @@ computer's address: `--dart-define=DEV_HOST=192.168.1.20`.
 | Sync (Cloud Firestore) | Signed in, save an article; sign in with the same account on another phone: it appears there. |
 | Read aloud | The speaker button in an article. Amharic needs an Amharic voice installed in the phone's text-to-speech settings; otherwise the app says so. |
 | Share | The share button in an article opens the phone's share sheet. |
+| AI tools (Google Gemini) | In an article, **AI tools**: read the notice and tap **I agree**, then **Simplify** or **Quiz me**. Only the article is sent, to our server `ai-worker/` and from there to Gemini (see `AI_FEATURE.md`). |
+| Articles near me (location) | **Home → Articles near me → Find articles near me**. The app asks for approximate location only then. Try each answer: allow, refuse (Try again asks again), refuse for good (Open app settings), and location switched off (Open location settings). |
+
+### Release build (signed)
+
+Release builds are signed with the key named in `android/key.properties`,
+which is never committed; copy `android/key.properties.example` and see
+`RELEASE.md` for how to make the key. Without that file the release build
+is signed with the debug key, which is enough to try it:
+
+```bash
+flutter build apk --release --flavor production --obfuscate --split-debug-info=build/symbols
+# build/app/outputs/flutter-apk/app-production-release.apk
+```
 
 ### Release build (signed)
 
@@ -146,7 +160,6 @@ firebase emulators:exec --only firestore --project demo-wikidaily "npm test"
 ### Not yet in this version
 
 - **Google Sign-In:** the button is shown on the sign-in screen; tapping it says it comes in the final version. Use e-mail and password for now.
-- **AI tools:** Simplify and Quiz run on an offline demo stub; no text leaves the device.
 - **Daily article reminder:** The switch saves your choice locally, but notifications are not implemented yet.
 - **Offline search:** Previously opened articles and favourites work offline; search requires internet.
 
@@ -172,6 +185,7 @@ depend only on repository interfaces through Riverpod providers.
 | Account | `AuthRepository` | `FirebaseAuthRepository` | Firebase Authentication |
 | Settings | `SettingsRepository` | `SharedPrefsSettingsRepository` | shared_preferences |
 | Read aloud, share | `ReadAloudService`, `ShareService` | `flutter_tts`, `share_plus` | — |
+| Articles near me | `LocationService`, `NearbyRepository` | `GeolocatorLocationService` (geolocator), `WikipediaNearbyRepository` (dio, Wikipedia geosearch) | — (the position is not stored) |
 
 The plan for Milestone 2 is in
 [`docs/milestone-2-plan.md`](docs/milestone-2-plan.md).

@@ -54,6 +54,21 @@ class AppConfig {
       ? 'http://$devHost:$devWikipediaPort/${language.code}'
       : ApiConfig.wikipediaUrl(language);
 
+  /// The address of the production AI server (`ai-worker/`, a Cloudflare
+  /// Worker). Not a secret: the Gemini key stays on the server. A build
+  /// can point elsewhere with `--dart-define=AI_WORKER_URL=https://...`,
+  /// or use the offline stub with `--dart-define=AI_WORKER_URL=`.
+  static const productionAiUrl = String.fromEnvironment(
+    'AI_WORKER_URL',
+    defaultValue: 'https://wikidaily-ai.wikidaily.workers.dev',
+  );
+
+  /// Where the AI tools send an article: the AI server in production, the
+  /// local stand-in (`tool/dev_wikipedia_server.dart`, offline answers)
+  /// in development. Empty means no AI server: the offline stub answers.
+  String get aiUrl =>
+      isDevelopment ? 'http://$devHost:$devWikipediaPort/ai' : productionAiUrl;
+
   /// The Firebase project of this flavour.
   FirebaseOptions get firebaseOptions => isDevelopment
       ? const FirebaseOptions(

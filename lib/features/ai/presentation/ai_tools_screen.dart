@@ -8,6 +8,7 @@ import '../../articles/data/articles_providers.dart';
 import '../../articles/domain/article.dart';
 import '../data/ai_notifiers.dart';
 import '../data/ai_repository.dart';
+import '../domain/ai_exception.dart';
 import '../domain/quiz.dart';
 
 /// Simplify an article or take a quiz about it. Nothing is asked of the
@@ -98,7 +99,8 @@ class _ConsentCard extends ConsumerWidget {
               ai.sendsDataOffDevice
                   ? 'The text of this article is sent to ${ai.providerName} '
                         'to write the answer. Nothing else is sent: no '
-                        'name, e-mail or device details.'
+                        'name, e-mail or device details. The service may '
+                        'keep the text and use it to improve its products.'
                   : 'This version uses ${ai.providerName}. The article text '
                         'stays on your device.',
             ),
@@ -187,6 +189,76 @@ class _Disclosure extends ConsumerWidget {
   }
 }
 
+/// Shown while the AI works. A model can be slow; the time limit is in
+/// GuardedAiRepository.
+class _Working extends StatelessWidget {
+  const _Working();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        children: [
+          LoadingView(),
+          SizedBox(height: 12),
+          Text(
+            'The AI is working. This can take a few seconds.',
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A failed answer: what happened, and Retry when asking again can help.
+/// The article is unchanged; nothing is shown in place of the answer.
+class _AiError extends StatelessWidget {
+  const _AiError({required this.error, required this.onRetry});
+
+  final Object error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final error = this.error;
+    if (error is! AiException) return ErrorView(error: error, onRetry: onRetry);
+    final (icon, hint) = switch (error) {
+      AiTimeoutException() => (
+        Icons.hourglass_empty,
+        'Try again, perhaps on a faster connection.',
+      ),
+      AiRefusedException() => (
+        Icons.do_not_disturb_on_outlined,
+        'You can still read the whole article.',
+      ),
+      AiInvalidAnswerException() => (
+        Icons.report_outlined,
+        'Try again; a new answer may be better.',
+      ),
+      AiUnavailableException() => (
+        Icons.cloud_off_outlined,
+        'Check your connection and try again.',
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        children: [
+          Icon(icon, size: 40),
+          const SizedBox(height: 8),
+          Text('${error.message}\n$hint', textAlign: TextAlign.center),
+          if (error.canRetry) ...[
+            const SizedBox(height: 12),
+            FilledButton(onPressed: onRetry, child: const Text('Retry')),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _SimplifyResult extends ConsumerWidget {
   const _SimplifyResult({required this.article});
 
@@ -196,11 +268,8 @@ class _SimplifyResult extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final result = ref.watch(simplifyProvider);
     return result.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
-        child: LoadingView(),
-      ),
-      error: (error, stack) => ErrorView(
+      loading: () => const _Working(),
+      error: (error, stack) => _AiError(
         error: error,
         onRetry: () => ref.read(simplifyProvider.notifier).simplify(article),
       ),
@@ -238,17 +307,14 @@ class _QuizResult extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final result = ref.watch(quizMakerProvider);
     return result.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
-        child: LoadingView(),
-      ),
-      error: (error, stack) => ErrorView(
+      loading: () => const _Working(),
+      error: (error, stack) => _AiError(
         error: error,
         onRetry: () => ref.read(quizMakerProvider.notifier).generate(article),
       ),
       data: (quiz) {
         if (quiz == null) return const SizedBox.shrink();
-        return _QuizView(key: ObjectKey(quiz), quiz: quiz);
+        return _QuizView(key: ObjectKey(quiz), quiz: quiz, article: article);
       },
     );
   }
@@ -258,9 +324,10 @@ class _QuizResult extends ConsumerWidget {
 /// this widget because they matter only until the quiz is checked; the
 /// score is then recorded in a provider.
 class _QuizView extends ConsumerStatefulWidget {
-  const _QuizView({required this.quiz, super.key});
+  const _QuizView({required this.quiz, required this.article, super.key});
 
   final Quiz quiz;
+  final Article article;
 
   @override
   ConsumerState<_QuizView> createState() => _QuizViewState();
@@ -334,12 +401,22 @@ class _QuizViewState extends ConsumerState<_QuizView> {
                 ),
             ],
             const SizedBox(height: 16),
-            if (checked)
+            if (checked) ...[
               Text(
                 'You scored $_score out of ${quiz.length}.',
                 style: theme.textTheme.titleMedium,
-              )
-            else
+              ),
+              const SizedBox(height: 8),
+              // The same quiz comes back from the phone when the screen is
+              // opened again; this one asks the AI for new questions.
+              OutlinedButton.icon(
+                onPressed: () => ref
+                    .read(quizMakerProvider.notifier)
+                    .generate(widget.article, fresh: true),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Another quiz'),
+              ),
+            ] else
               FilledButton(
                 onPressed: _complete ? _check : null,
                 child: const Text('Check answers'),

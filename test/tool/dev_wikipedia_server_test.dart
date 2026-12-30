@@ -6,9 +6,13 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learn_something_today/core/domain/article_language.dart';
+import 'package:learn_something_today/core/domain/geo_point.dart';
 import 'package:learn_something_today/core/network/app_exception.dart';
 import 'package:learn_something_today/core/network/dio_provider.dart';
+import 'package:learn_something_today/features/ai/data/ai_repository.dart';
+import 'package:learn_something_today/features/ai/data/worker_ai_repository.dart';
 import 'package:learn_something_today/features/articles/data/wikipedia_articles_repository.dart';
+import 'package:learn_something_today/features/nearby/data/nearby_repository.dart';
 
 import '../../tool/dev_wikipedia_server.dart';
 
@@ -70,6 +74,44 @@ void main() {
       throwsA(isA<NotFoundException>()),
     );
   });
+
+  test('near Addis Ababa: the city; in the countryside: nothing', () async {
+    final nearby = WikipediaNearbyRepository(
+      createDio(),
+      wikipediaUrl: (language) =>
+          'http://localhost:${server.port}/${language.code}',
+    );
+    final places = await nearby.nearby(
+      const GeoPoint(9.03, 38.75),
+      ArticleLanguage.am,
+    );
+    expect(places.map((p) => p.title), ['አዲስ አበባ']);
+    expect(places.single.distanceMetres, lessThan(2000));
+
+    final nothing = await nearby.nearby(
+      const GeoPoint(6.0, 36.0),
+      ArticleLanguage.en,
+    );
+    expect(nothing, isEmpty);
+  });
+
+  test(
+    'the AI requests get offline answers shaped like the AI server',
+    () async {
+      final ai = GuardedAiRepository(
+        WorkerAiRepository(
+          createDio(),
+          baseUrl: 'http://localhost:${server.port}/ai',
+        ),
+      );
+      final article = await repository.article('Lalibela', ArticleLanguage.en);
+
+      expect(await ai.simplify(article), isNotEmpty);
+      final quiz = await ai.generateQuiz(article);
+      expect(quiz.length, 3);
+      expect(quiz.articleId, article.id);
+    },
+  );
 
   test('an unknown address answers 404', () {
     final (status, _) = devWikipediaAnswer(Uri.parse('/fr/w/api.php'));

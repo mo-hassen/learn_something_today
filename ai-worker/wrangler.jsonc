@@ -1,0 +1,26 @@
+// Cloudflare Worker settings. Deploy with `npx wrangler deploy` from this
+// folder; see README.md. The Gemini key is NOT here: it is a secret,
+// set once with `npx wrangler secret put GEMINI_API_KEY`.
+{
+  "name": "wikidaily-ai",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // Only the one public address; no extra preview addresses per version.
+  "preview_urls": false,
+  "vars": {
+    // Tried in order. Each model has its own free quota, so when the first
+    // is used up for the day the next one answers
+    // (aistudio.google.com/docs/models and /docs/rate-limits).
+    "GEMINI_MODELS": "gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.6-flash"
+  },
+  "ratelimits": [
+    {
+      // Each phone (by its IP address) may reach Gemini 10 times a minute,
+      // so one person cannot use up the group's free quota. Answers from
+      // the cache do not count.
+      "name": "RATE_LIMITER",
+      "namespace_id": "4201",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ]
+}

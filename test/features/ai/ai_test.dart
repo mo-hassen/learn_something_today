@@ -4,6 +4,7 @@ import 'package:learn_something_today/core/domain/article_language.dart';
 import 'package:learn_something_today/core/network/app_exception.dart';
 import 'package:learn_something_today/features/ai/data/ai_notifiers.dart';
 import 'package:learn_something_today/features/ai/data/ai_repository.dart';
+import 'package:learn_something_today/features/ai/data/ai_store.dart';
 import 'package:learn_something_today/features/ai/domain/quiz.dart';
 import 'package:learn_something_today/features/auth/data/auth_repository.dart';
 
@@ -110,7 +111,8 @@ void main() {
     setUp(() {
       container = ProviderContainer.test(
         overrides: [
-          aiRepositoryProvider.overrideWithValue(
+          aiStoreProvider.overrideWithValue(InMemoryAiStore()),
+          aiModelProvider.overrideWithValue(
             StubAiRepository(delay: Duration.zero),
           ),
           // The quiz results record the signed-in reader; the app asks
@@ -151,7 +153,8 @@ void main() {
     test('a failing AI service ends in an error state, not a crash', () async {
       final failing = ProviderContainer.test(
         overrides: [
-          aiRepositoryProvider.overrideWithValue(FailingAiRepository()),
+          aiStoreProvider.overrideWithValue(InMemoryAiStore()),
+          aiModelProvider.overrideWithValue(FailingAiRepository()),
         ],
       )..listen(simplifyProvider, (_, _) {});
       await failing.read(simplifyProvider.notifier).simplify(testArticle());

@@ -3,8 +3,10 @@
 //   dart run tool/dev_wikipedia_server.dart            # port 8090
 //   dart run tool/dev_wikipedia_server.dart --port 9000
 //
-// It answers the four requests WikipediaArticlesRepository sends, in the
-// same JSON shape as Wikipedia, with the sample articles of
+// It answers the requests WikipediaArticlesRepository and
+// WikipediaNearbyRepository send, in the same JSON shape as Wikipedia, and
+// the two requests of WorkerAiRepository (POST /ai/simplify, /ai/quiz) in
+// the shape of ai-worker/, answered offline by the AI stub, with the sample articles of
 // lib/features/articles/data/sample_articles.dart. Each language is a
 // path: http://<host>:8090/am/... and http://<host>:8090/en/..., which is
 // what AppConfig.wikipediaUrl gives the development build.
@@ -15,9 +17,20 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:learn_something_today/core/domain/article_language.dart';
+import 'package:learn_something_today/core/domain/geo_point.dart';
+import 'package:learn_something_today/features/ai/data/ai_repository.dart';
 import 'package:learn_something_today/features/articles/data/sample_articles.dart';
+import 'package:learn_something_today/features/articles/domain/article.dart';
 
 const defaultPort = 8090;
+
+/// Where the sample articles that are about a place are.
+const samplePlaces = {
+  'addis-ababa': GeoPoint(9.03, 38.74),
+  'lalibela': GeoPoint(12.03, 39.04),
+  'battle-of-adwa': GeoPoint(14.16, 38.9),
+  'lake-tana': GeoPoint(12.0, 37.3),
+};
 
 Future<void> main(List<String> args) async {
   final at = args.indexOf('--port');
@@ -39,7 +52,12 @@ Future<void> main(List<String> args) async {
 Future<HttpServer> startDevWikipediaServer({int port = defaultPort}) async {
   final server = await HttpServer.bind(InternetAddress.anyIPv4, port);
   server.listen((request) async {
-    final (status, body) = devWikipediaAnswer(request.uri);
+    final (status, body) = request.method == 'POST'
+        ? await devAiAnswer(
+            request.uri,
+            await utf8.decoder.bind(request).join(),
+          )
+        : devWikipediaAnswer(request.uri);
     stdout.writeln('${request.method} ${request.uri} -> $status');
     request.response
       ..statusCode = status
@@ -102,6 +120,30 @@ Future<HttpServer> startDevWikipediaServer({int port = defaultPort}) async {
               ],
             },
         ],
+      },
+    );
+  }
+
+  // GET /{lang}/w/api.php?action=query&list=geosearch&gscoord=lat|lon&gsradius=m
+  if (path == 'w/api.php' && query['list'] == 'geosearch') {
+    final coord = (query['gscoord'] ?? '').split('|');
+    final from = GeoPoint(
+      double.tryParse(coord.first) ?? 0,
+      double.tryParse(coord.last) ?? 0,
+    );
+    final radius = double.tryParse(query['gsradius'] ?? '') ?? 10000;
+    return (
+      200,
+      {
+        'query': {
+          'geosearch': [
+            for (final seed in sampleArticles)
+              if (samplePlaces[seed.id] case final at?)
+                if (seed.text(language) case final text?)
+                  if (from.distanceTo(at) <= radius)
+                    {'title': text.title, 'dist': from.distanceTo(at)},
+          ],
+        },
       },
     );
   }
@@ -177,6 +219,50 @@ Future<HttpServer> startDevWikipediaServer({int port = defaultPort}) async {
   }
 
   return _notFound;
+}
+
+/// The answer of the AI server (ai-worker/) to POST /ai/simplify or
+/// /ai/quiz, written by the offline stub instead of Gemini.
+Future<(int, Map<String, Object?>)> devAiAnswer(Uri uri, String body) async {
+  final task = uri.path;
+  if (task != '/ai/simplify' && task != '/ai/quiz') return _notFound;
+  final Map<String, Object?> json;
+  try {
+    json = jsonDecode(body) as Map<String, Object?>;
+  } on FormatException {
+    return (400, {'error': 'not JSON'});
+  }
+  final (title, code, text) = (json['title'], json['language'], json['text']);
+  if (title is! String || code is! String || text is! String) {
+    return (400, {'error': 'title, language and text are needed'});
+  }
+  final article = Article(
+    id: title,
+    title: title,
+    language: ArticleLanguage.fromCode(code),
+    summary: text.split('\n').first,
+    fullText: text,
+    articleUrl: '',
+    updatedAt: DateTime.utc(2026),
+  );
+  final stub = StubAiRepository(delay: Duration.zero);
+  if (task == '/ai/simplify') {
+    return (200, {'text': await stub.simplify(article)});
+  }
+  final quiz = await stub.generateQuiz(article);
+  return (
+    200,
+    {
+      'questions': [
+        for (final q in quiz.questions)
+          {
+            'question': q.question,
+            'options': q.options,
+            'correctIndex': q.correctIndex,
+          },
+      ],
+    },
+  );
 }
 
 const (int, Map<String, Object?>) _notFound = (404, {'error': 'not found'});

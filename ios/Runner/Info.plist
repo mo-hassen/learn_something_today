@@ -14,6 +14,8 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>WikiDaily uses your approximate location, only while you use "Articles near me", to find Wikipedia articles about places around you. It is not stored.</string>
 	<key>CFBundleName</key>
 	<string>WikiDaily</string>
 	<key>CFBundlePackageType</key>

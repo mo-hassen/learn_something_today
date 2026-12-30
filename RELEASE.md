@@ -25,7 +25,8 @@
 - [ ] Run `cd firebase && firebase emulators:exec --only firestore "npm test"` and confirm all rules tests pass
 - [ ] Deploy and confirm live rules in Firebase Console match `firebase/firestore.rules` (`firebase deploy --only firestore:rules`)
 - [ ] Confirm `firebase/firestore.rules` is the only active rule set and no test-mode rules remain
-- [ ] Decide final status of Milestone 2 placeholders before release: Google Sign-In (`firebase_auth_repository.dart`), AI service (`StubAiRepository`), and daily article reminder switch (`settings_screen.dart`)
+- [x] AI service: production uses Google Gemini through `ai-worker/` (deployed at `https://wikidaily-ai.wikidaily.workers.dev`); the key is a Worker secret, never in the app
+- [ ] Decide final status of the other Milestone 2 placeholders: Google Sign-In (`firebase_auth_repository.dart`) and the daily article reminder switch (`settings_screen.dart`)
 
 ## 3. Quality
 
@@ -41,7 +42,8 @@
 - [ ] Verify interface localization if adding Amharic UI strings (UI is currently English-only)
 - [ ] Verify offline mode: previously opened articles and saved favourites open offline with `"You are offline"`, and Search shows a clear error when offline
 - [ ] Verify Text-to-Speech (`flutter_tts`) warning when no Amharic voice is installed, and Share sheet (`share_plus`) output
-- [ ] Verify refused/missing runtime permissions: *none requested today (`INTERNET`, `ACCESS_NETWORK_STATE`, `READ_GSERVICES`, `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` only)*; if `POST_NOTIFICATIONS` is added for daily reminders, test denial and re-grant
+- [x] Every outcome of the location permission has its own message and action in "Articles near me" (allowed, refused, refused for good, location off, no position in time), tested with fakes in `test/core/location_service_test.dart` and `test/features/nearby/nearby_screen_test.dart`
+- [ ] Check the same outcomes on a phone: allow, refuse, "Don't allow" twice (then Open app settings), location switched off; if `POST_NOTIFICATIONS` is added for daily reminders, test denial and re-grant too
 - [ ] Verify minimum supported Android version (API 24 / Android 7.0) and target SDK build cleanly
 
 ## 4. Build

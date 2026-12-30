@@ -78,6 +78,16 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       });
+
+      testWidgets('articles near me, before and after the search', (
+        tester,
+      ) async {
+        await open(tester, Routes.nearby);
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text('Find articles near me'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
     });
   }
 }

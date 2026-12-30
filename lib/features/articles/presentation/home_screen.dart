@@ -50,12 +50,21 @@ class HomeScreen extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: LanguageToggle(
-              selected: language,
-              onChanged: ref.read(settingsProvider.notifier).setLanguage,
-            ),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              LanguageToggle(
+                selected: language,
+                onChanged: ref.read(settingsProvider.notifier).setLanguage,
+              ),
+              FilledButton.tonalIcon(
+                onPressed: () => context.push(Routes.nearby),
+                icon: const Icon(Icons.near_me_outlined),
+                label: const Text('Articles near me'),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           if (waitingForBoth)
