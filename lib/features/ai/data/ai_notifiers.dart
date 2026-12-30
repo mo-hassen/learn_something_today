@@ -5,19 +5,33 @@ import '../../auth/data/auth_notifier.dart';
 import '../domain/quiz.dart';
 import '../domain/quiz_result.dart';
 import 'ai_repository.dart';
+import 'ai_store.dart';
 
 part 'ai_notifiers.g.dart';
 
-/// Whether the reader agreed to the AI notice. The AI buttons stay hidden
-/// until this is true. Kept for the session; Milestone 2 stores it.
+/// Whether the reader agreed to the AI notice for the provider in use.
+/// The AI buttons stay hidden until this is true. Kept on the phone, so
+/// the reader is not asked on every visit; agreeing to one provider does
+/// not count for another.
 @Riverpod(keepAlive: true)
 class AiConsent extends _$AiConsent {
   @override
-  bool build() => false;
+  bool build() {
+    final provider = ref.watch(aiRepositoryProvider).providerName;
+    return ref.watch(aiStoreProvider).consentedProvider == provider;
+  }
 
-  void grant() => state = true;
+  void grant() {
+    state = true;
+    ref
+        .read(aiStoreProvider)
+        .saveConsent(ref.read(aiRepositoryProvider).providerName);
+  }
 
-  void revoke() => state = false;
+  void revoke() {
+    state = false;
+    ref.read(aiStoreProvider).saveConsent(null);
+  }
 }
 
 /// The simplified text of an article. `AsyncData(null)` means nothing was
@@ -41,21 +55,31 @@ class QuizMaker extends _$QuizMaker {
   @override
   Future<Quiz?> build() async => null;
 
-  Future<void> generate(Article article) async {
+  /// [fresh]: a new quiz ("Another quiz"), not the one kept for this
+  /// article.
+  Future<void> generate(Article article, {bool fresh = false}) async {
     state = const AsyncLoading();
     state = await AsyncValue.guard<Quiz?>(
-      () => ref.read(aiRepositoryProvider).generateQuiz(article),
+      () => ref.read(aiRepositoryProvider).generateQuiz(article, fresh: fresh),
     );
   }
 }
 
-/// Finished quizzes, kept on the device.
+/// Finished quizzes, kept on the device (never sent anywhere).
 @Riverpod(keepAlive: true)
 class QuizResults extends _$QuizResults {
   int _nextId = 1;
 
   @override
-  List<QuizResult> build() => const [];
+  List<QuizResult> build() {
+    final saved = ref.watch(aiStoreProvider).loadResults();
+    // Go on from the highest saved id ("q7" -> 8), so ids stay unique.
+    for (final r in saved) {
+      final n = int.tryParse(r.id.substring(1)) ?? 0;
+      if (n >= _nextId) _nextId = n + 1;
+    }
+    return saved;
+  }
 
   QuizResult record({
     required String articleId,
@@ -72,6 +96,7 @@ class QuizResults extends _$QuizResults {
       userId: ref.read(authProvider)?.id,
     );
     state = List.unmodifiable([...state, result]);
+    ref.read(aiStoreProvider).saveResults(state);
     return result;
   }
 }

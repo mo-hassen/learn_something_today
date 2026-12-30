@@ -4,12 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:learn_something_today/app.dart';
+import 'package:learn_something_today/core/device/location_service.dart';
 import 'package:learn_something_today/core/domain/article_language.dart';
+import 'package:learn_something_today/core/domain/geo_point.dart';
 import 'package:learn_something_today/core/network/app_exception.dart';
 import 'package:learn_something_today/core/router/router.dart';
 import 'package:learn_something_today/core/router/routes.dart';
 import 'package:learn_something_today/core/time/now_provider.dart';
 import 'package:learn_something_today/features/ai/data/ai_repository.dart';
+import 'package:learn_something_today/features/ai/data/ai_store.dart';
 import 'package:learn_something_today/features/ai/domain/quiz.dart';
 import 'package:learn_something_today/features/articles/data/articles_repository.dart';
 import 'package:learn_something_today/features/articles/data/read_aloud_service.dart';
@@ -18,6 +21,8 @@ import 'package:learn_something_today/features/articles/domain/article.dart';
 import 'package:learn_something_today/features/articles/domain/on_this_day_fact.dart';
 import 'package:learn_something_today/features/auth/data/auth_repository.dart';
 import 'package:learn_something_today/features/favourites/data/favourites_repository.dart';
+import 'package:learn_something_today/features/nearby/data/nearby_repository.dart';
+import 'package:learn_something_today/features/nearby/domain/nearby_place.dart';
 import 'package:learn_something_today/features/settings/data/settings_repository.dart';
 // `Override` (the type of a provider override) lives in misc.dart in
 // Riverpod 3.
@@ -143,8 +148,72 @@ class FailingAiRepository implements AiRepository {
   }
 
   @override
-  Future<Quiz> generateQuiz(Article article) {
+  Future<Quiz> generateQuiz(Article article, {bool fresh = false}) {
     throw const NetworkException('The AI service did not answer.');
+  }
+}
+
+/// The middle of Addis Ababa.
+const addisAbaba = GeoPoint(9.0301, 38.7468);
+
+/// A [LocationService] that answers with [position], or throws [error].
+/// It records how often the app asked and opened the settings.
+class FakeLocationService implements LocationService {
+  FakeLocationService({
+    this.position = addisAbaba,
+    this.error,
+    this.delay = Duration.zero,
+  });
+
+  GeoPoint position;
+  LocationException? error;
+
+  /// How long finding the position takes, to see the loading state.
+  final Duration delay;
+  int asked = 0;
+  int appSettingsOpened = 0;
+  int locationSettingsOpened = 0;
+
+  @override
+  Future<GeoPoint> currentPosition() async {
+    asked++;
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
+    final e = error;
+    if (e != null) throw e;
+    return position;
+  }
+
+  @override
+  Future<bool> openAppSettings() async {
+    appSettingsOpened++;
+    return true;
+  }
+
+  @override
+  Future<bool> openLocationSettings() async {
+    locationSettingsOpened++;
+    return true;
+  }
+}
+
+/// A [NearbyRepository] that answers with [places], or throws [error].
+class FakeNearbyRepository implements NearbyRepository {
+  FakeNearbyRepository({this.places = const [], this.error});
+
+  List<NearbyPlace> places;
+  AppException? error;
+  final List<(GeoPoint, ArticleLanguage)> calls = [];
+
+  @override
+  Future<List<NearbyPlace>> nearby(
+    GeoPoint point,
+    ArticleLanguage language, {
+    int radiusMetres = WikipediaNearbyRepository.defaultRadius,
+  }) async {
+    calls.add((point, language));
+    final e = error;
+    if (e != null) throw e;
+    return places;
   }
 }
 
@@ -163,11 +232,14 @@ Future<void> pumpApp(
   String initialLocation = Routes.home,
   ArticlesRepository? articles,
   AiRepository? ai,
+  AiStore? aiStore,
   AuthRepository? auth,
   FavouritesRepository? favourites,
   SettingsRepository? settings,
   ReadAloudService? readAloud,
   ShareService? share,
+  LocationService? location,
+  NearbyRepository? nearby,
   DateTime? now,
   Size size = const Size(800, 1800),
   bool settle = true,
@@ -190,7 +262,8 @@ Future<void> pumpApp(
         authRepositoryProvider.overrideWithValue(
           auth ?? InMemoryAuthRepository(delay: Duration.zero),
         ),
-        aiRepositoryProvider.overrideWithValue(
+        aiStoreProvider.overrideWithValue(aiStore ?? InMemoryAiStore()),
+        aiModelProvider.overrideWithValue(
           ai ?? StubAiRepository(delay: Duration.zero),
         ),
         nowProvider.overrideWithValue(now ?? testClock),
@@ -198,6 +271,13 @@ Future<void> pumpApp(
           readAloud ?? FakeReadAloudService(),
         ),
         shareServiceProvider.overrideWithValue(share ?? FakeShareService()),
+        // No test may reach the location plugin or Wikipedia's geosearch.
+        locationServiceProvider.overrideWithValue(
+          location ?? FakeLocationService(),
+        ),
+        nearbyRepositoryProvider.overrideWithValue(
+          nearby ?? FakeNearbyRepository(),
+        ),
         // The app keeps favourites in drift; widget tests keep them in
         // memory, so each test starts with none.
         favouritesRepositoryProvider.overrideWithValue(
@@ -210,7 +290,7 @@ Future<void> pumpApp(
         ),
       ],
       retry: (retryCount, error) => null, // no automatic retries in tests
-      child: const LearnSomethingTodayApp(),
+      child: const WikiDailyApp(),
     ),
   );
   if (settle) {

@@ -27,9 +27,21 @@ class HomeScreen extends ConsumerWidget {
     }
   }
 
+  /// Whether [AsyncBody] would show its loading view for [value].
+  static bool _showsLoading(AsyncValue<Object?> value) => value.when(
+    loading: () => true,
+    error: (_, _) => false,
+    data: (_) => false,
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final language = ref.watch(preferredLanguageProvider);
+    // While both sections are still on their way, one indicator stands for
+    // the whole feed instead of one per section.
+    final waitingForBoth =
+        _showsLoading(ref.watch(dailyArticleProvider)) &&
+        _showsLoading(ref.watch(onThisDayProvider));
     return RefreshIndicator(
       onRefresh: () => _refresh(ref),
       child: ListView(
@@ -38,19 +50,35 @@ class HomeScreen extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: LanguageToggle(
-              selected: language,
-              onChanged: ref.read(settingsProvider.notifier).setLanguage,
-            ),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              LanguageToggle(
+                selected: language,
+                onChanged: ref.read(settingsProvider.notifier).setLanguage,
+              ),
+              FilledButton.tonalIcon(
+                onPressed: () => context.push(Routes.nearby),
+                icon: const Icon(Icons.near_me_outlined),
+                label: const Text('Articles near me'),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
-          const _DailyArticleSection(),
-          const SizedBox(height: 24),
-          Text('On this day', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
-          const _OnThisDaySection(),
+          if (waitingForBoth)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 48),
+              child: LoadingView(),
+            )
+          else ...[
+            const _DailyArticleSection(),
+            const SizedBox(height: 24),
+            Text('On this day', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 8),
+            const _OnThisDaySection(),
+          ],
         ],
       ),
     );

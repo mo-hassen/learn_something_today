@@ -2,8 +2,12 @@
     <!-- Wikipedia and Firebase are on the internet. Debug builds get this
          permission from src/debug; a release build needs it here. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- "Articles near me" only: approximate location (about 1 km) is
+         enough, so the app does not ask for the precise one. Asked when the
+         reader taps the button, never at start-up. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
-        android:label="learn_something_today"
+        android:label="${appName}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

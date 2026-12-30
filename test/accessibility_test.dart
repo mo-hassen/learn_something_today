@@ -18,6 +18,7 @@ void main() {
     'Article reader': Routes.articleFor('lalibela', ArticleLanguage.am),
     'AI tools': Routes.aiToolsFor('lalibela', ArticleLanguage.am),
     'Sign-in': Routes.signIn,
+    'Articles near me': Routes.nearby,
   };
 
   for (final screen in screens.entries) {

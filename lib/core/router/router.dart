@@ -8,6 +8,7 @@ import '../../features/articles/presentation/home_screen.dart';
 import '../../features/articles/presentation/search_screen.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/favourites/presentation/favourites_screen.dart';
+import '../../features/nearby/presentation/nearby_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../domain/article_language.dart';
 import 'app_shell.dart';
@@ -103,6 +104,10 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
       GoRoute(
         path: Routes.signIn,
         builder: (context, state) => const SignInScreen(),
+      ),
+      GoRoute(
+        path: Routes.nearby,
+        builder: (context, state) => const NearbyScreen(),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(
