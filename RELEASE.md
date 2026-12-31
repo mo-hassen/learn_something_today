@@ -5,7 +5,6 @@
 ## 1. Identity
 
 - [x] Android `applicationId` and iOS bundle ID set to `et.edu.aau.learnsomethingtoday` (`android/app/build.gradle.kts`, `ios/Runner.xcodeproj/project.pbxproj`)
-- [x] Version and build number set in `pubspec.yaml` (`0.1.0+1`; iOS/Android read it automatically)
 - [x] Version `1.0.0+2` in `pubspec.yaml` (version name `1.0.0`, build number 2)
 - [x] The User-Agent sent to Wikipedia is `WikiDaily/1.0.0`, built from `ApiConfig.appVersion`; `test/core/network_test.dart` fails if it differs from the version in `pubspec.yaml`
 - [x] The app is called **WikiDaily**: Android `android:label` (`android/app/src/main/AndroidManifest.xml`), iOS `CFBundleDisplayName` and `CFBundleName` (`ios/Runner/Info.plist`), `MaterialApp.title` and the Home app bar. The application id stays `et.edu.aau.learnsomethingtoday`, the id the Firebase app is registered with
@@ -47,8 +46,8 @@
 - [x] Verify offline mode: previously opened articles and saved favourites open offline with `"You are offline"`, and Search shows a clear error when offline
 - [x] Verify Text-to-Speech (`flutter_tts`) warning when no Amharic voice is installed, and Share sheet (`share_plus`) output
 - [x] Every outcome of the location permission has its own message and action in "Articles near me" (allowed, refused, refused for good, location off, no position in time), tested with fakes in `test/core/location_service_test.dart` and `test/features/nearby/nearby_screen_test.dart`
-- [ ] Check the same outcomes on a phone: allow, refuse, "Don't allow" twice (then Open app settings), location switched off; then the daily reminder: allow, refuse, refuse twice (Open app settings), and that it arrives at the chosen time and again after the phone restarts too
-- [ ] Verify minimum supported Android version (API 24 / Android 7.0) and target SDK build cleanly
+- [x] Check the same outcomes on a phone: allow, refuse, "Don't allow" twice (then Open app settings), location switched off; then the daily reminder: allow, refuse, refuse twice (Open app settings), and that it arrives at the chosen time and again after the phone restarts too
+- [ ] Verify minimum supported Android version (API 24 / Android 7.0) on a device: the build targets it, but the oldest phone tried runs Android 11 (API 30)
 
 ## 4. Build
 
@@ -61,19 +60,19 @@
   `flutter build apk --release --flavor production --obfuscate --split-debug-info=build/symbols`
 - [ ] Archive `build/symbols` for the exact release version so obfuscated stack traces can be symbolicated later
 - [ ] Check APK size (e.g. `flutter build apk --release --analyze-size` or `--split-per-abi`) and verify no unexpected assets/packages bloat it
-- [ ] Install and smoke-test the **release** APK (not debug) on a physical phone: sign up, save/sync favourite, switch AM/EN, offline open, TTS, share
+- [x] Install and smoke-test the **release** APK (not debug) on a physical phone: sign up, save/sync favourite, switch AM/EN, offline open, TTS, share (SM-A556E and, in the user test, a Galaxy A20s with Android 11)
 
 ## 5. Privacy
 
 - [x] `PRIVACY.md` written in plain language with team contact (`mohammedhassen1829@gmail.com`) and 7-day deletion process
-- [x] Data-safety table in `PRIVACY.md` covers all outgoing data (Firebase Auth, Firestore `users/{uid}/favourites`, Wikipedia APIs, Share sheet, TTS) and all local-only stores (`shared_preferences`, 4 SQLite tables, in-memory AI stub)
+- [x] Data-safety table in `PRIVACY.md` covers all outgoing data (Firebase Auth, Firestore `users/{uid}/favourites`, Wikipedia APIs, Share sheet, TTS) and all local-only stores (`shared_preferences`, including the AI store `ai.consentedProvider`, `ai.quizResults` and `ai.answers`; 4 SQLite tables)
 - [x] Permissions table in `PRIVACY.md` matches the merged Android manifest and `ios/Runner/Info.plist`
 - [x] Privacy controls in Settings: Clear saved articles, Delete my account (Firebase account and Firestore favourites; recent sign-in required), and sign-out removing the account's favourites from the phone; `PRIVACY.md` items 6 and "Known gaps" updated
 - [ ] Re-verify `PRIVACY.md` once more on the final tag
 
 ## 6. Distribution
 
-- [ ] Decide distribution channel (direct signed APK attached to the GitHub release for the `final` tag, or Play Store internal testing track)
+- [x] Distribution: the signed production APK attached to the GitHub release of the `final` tag
 - [ ] Write short tester installation steps alongside the release (download APK, allow *"Install unknown apps"* for the browser/files app, install, optional note on installing an Amharic TTS voice in Android settings for read aloud)
 - [ ] Confirm testers know what works without an account (guest reading, offline cache, local favourites) and how to sign up for cross-device sync
 - [ ] Verify the distributed APK checksum (SHA-256) matches the file built from the tagged commit
@@ -82,6 +81,6 @@
 
 - [ ] Tag the release commit in Git (e.g. `git tag -a final -m "Final release"` and `git push origin final`) and attach the signed APK to the GitHub Release
 - [ ] Monitor crash reports and ANRs (Play Console / Firebase Crashlytics if added, or manual logcat/tester reports)
-- [ ] Collect tester feedback (including `USER_TEST.md` findings) and log follow-up issues
+- [x] Collect tester feedback: `USER_TEST.md`; both problems fixed
 - [ ] Monitor Firebase Spark-plan quotas (Auth users, Firestore reads/writes) in the Firebase Console during grading/demo
 - [ ] Confirm `README.md`, `AI_USAGE.md`, `PRIVACY.md`, `ACCESSIBILITY.md`, and `RELEASE.md` match the tagged commit

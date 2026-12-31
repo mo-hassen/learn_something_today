@@ -40,8 +40,17 @@ export const DEFAULT_MODELS = [
   'gemini-3.6-flash',
 ];
 
-/** How long the Worker waits for Gemini, in milliseconds. */
+/** How long the Worker waits for one model, in milliseconds. */
 export const GEMINI_TIMEOUT_MS = 12000;
+
+/** How long the Worker spends on one request in total, across every model
+ *  it tries. It stays under the app's 15 s receive timeout
+ *  (`ApiConfig.receiveTimeout`), so the app gets the Worker's answer (or
+ *  its 504) instead of giving up first. */
+export const TOTAL_BUDGET_MS = 14000;
+
+/** Below this, there is no time left to ask another model. */
+const MIN_ATTEMPT_MS = 2000;
 
 const LANGUAGES = { am: 'Amharic', en: 'English' };
 
@@ -176,7 +185,7 @@ export async function cacheKey(task, { title, language, text }) {
  *  error status the app understands. `quota: true` means this model's free
  *  quota is used up (or the model is not available), so the next one may
  *  still answer. */
-async function askModel(model, task, article, env, fetchFn) {
+async function askModel(model, task, article, env, fetchFn, timeoutMs) {
   let response;
   try {
     response = await fetchFn(
@@ -188,7 +197,7 @@ async function askModel(model, task, article, env, fetchFn) {
           'x-goog-api-key': env.GEMINI_API_KEY,
         },
         body: JSON.stringify(geminiRequest(task, article)),
-        signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       },
     );
   } catch (e) {
@@ -255,6 +264,7 @@ export async function handle(
   env,
   fetchFn = fetch,
   cache = typeof caches === 'undefined' ? undefined : caches.default,
+  now = Date.now,
 ) {
   const { pathname } = new URL(request.url);
   const models = modelsFrom(env);
@@ -294,10 +304,21 @@ export async function handle(
     if (!success) return json(429, { error: 'busy' });
   }
 
-  // 3. Each model in turn, until one answers or all quotas are used up.
-  let result;
+  // 3. Each model in turn, until one answers, all quotas are used up, or
+  //    the time budget is spent.
+  const deadline = now() + TOTAL_BUDGET_MS;
+  let result = { status: 504, body: { error: 'timeout' } };
   for (const model of models) {
-    result = await askModel(model, task, article, env, fetchFn);
+    const left = deadline - now();
+    if (left < MIN_ATTEMPT_MS) break;
+    result = await askModel(
+      model,
+      task,
+      article,
+      env,
+      fetchFn,
+      Math.min(GEMINI_TIMEOUT_MS, left),
+    );
     if (!result.quota) break;
   }
 

@@ -41,7 +41,7 @@ payment card.
    ```
 
 3. Check it: `curl https://wikidaily-ai.<account>.workers.dev/` answers
-   `{"ok":true,"model":"gemini-3.5-flash-lite"}`.
+   `{"ok":true,"models":["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-3.6-flash"]}`.
 
 The app's production builds use this address (`AppConfig.productionAiUrl`).
 To change the models, edit `GEMINI_MODELS` in `wrangler.jsonc` and deploy
@@ -59,6 +59,7 @@ those requests go a long way:
 | Answers kept at Cloudflare | every good answer is stored for 30 days in Cloudflare's cache, under a SHA-256 of the task, language, title and text | the article of the day, which most readers open, costs one Gemini request per task and language in each Cloudflare location, not one per reader |
 | Answers kept on the phone | the app keeps its last 50 answers (`CachedAiRepository`) | opening the same article's AI tools again sends nothing at all |
 | Next model when one runs out | `GEMINI_MODELS` is tried in order; a `429` (quota used up), `404` or `503` moves to the next model | each model has its own free quota, so three models give about three times the requests a day |
+| Time budget | at most 12 s for one model and 14 s for the whole request, under the app's 15 s timeout | the app always gets the server's answer, or its "too slow" |
 | Small requests | the article is cut to 8,000 characters and thinking is near-off (`minimal`) | fewer tokens per request against the tokens-per-minute limit |
 | Fair use | 10 Gemini requests a minute per phone; cache hits do not count | one reader cannot use up the group's quota |
 | New quiz on request | "Another quiz" sends `fresh: true` | only then is a cached quiz replaced |
