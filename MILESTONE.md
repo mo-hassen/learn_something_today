@@ -33,11 +33,14 @@ id keep the old name).
 - **Search does not work offline** (the saved articles and favourites do).
 - **The article cache has no size limit**; Settings → Clear saved articles empties it.
 - **iOS** builds were not tried; the app was built and tested on Android only.
+- **Android 7 to 10** (API 24 to 29) are supported by the build but were not tried on a phone; the oldest phone tried runs Android 11.
+- **No crash reporting** (such as Crashlytics) in release builds.
 
 ## Pull requests
 
-Every member authored at least one and reviewed at least one of the
-final-submission pull requests. All were merged with a merge commit.
+Every member authored at least one of the final-submission pull requests,
+and Sead, Nahom and Melkamu each reviewed at least one; #69 was merged
+without a review, and Mohammed reviewed none in this milestone. All were merged with a merge commit.
 
 | PR | What | Author | Reviewed (approved) by | Merged by |
 |---|---|---|---|---|
@@ -45,13 +48,14 @@ final-submission pull requests. All were merged with a merge commit.
 | #66 | articles near me (location) and the AI tools on Gemini | Sead | Melkamu | Mohammed |
 | #67 | daily reminder, Google sign-in, account privacy controls | Nahom | Melkamu | Melkamu |
 | #68 | theme, profile, password reset, accessibility, story tests, final docs | Melkamu | Sead | Sead |
-| #69 | this report, the AI-server CI job restored, a Wrangler cache file removed | Nahom | Mohammed | |
+| #69 | this report, the AI-server CI job restored, a Wrangler cache file removed | Mohammed | — | Mohammed |
+| #70 | the pull request table, stale lines in `PRIVACY.md`, `RELEASE.md` and the AI server README, and a total time budget for the AI server | Mohammed | Nahom | Nahom |
 
 | Member | Authored | Reviewed |
 |---|---|---|
-| Mohammed Hassen | #65 | #69 |
+| Mohammed Hassen | #65, #69, #70 | — |
 | Sead Bushra | #66 | #68 |
-| Nahom Solomon | #67, #69 | #65 |
+| Nahom Solomon | #67 | #65, #70 |
 | Melkamu Gatew | #68 | #66, #67 |
 
 Each author ran `flutter analyze` and `flutter test` before pushing. The
@@ -69,12 +73,12 @@ individual oral checks are scored by the TA.
 | Data and backend | 15 | 4 | 15 | drift and shared_preferences survive a restart; Wikipedia (REST) and Firebase Auth and Firestore behind interfaces; loading, error and empty on every data screen; no key in the repository; 9 Firestore rules tests. |
 | Testing | 15 | 4 | 15 | 550 tests: every repository with a fake and a failure path, widget tests of each state, one integration test per main story; line coverage 94.6 %; CI on the final tag. |
 | Device feature | 5 | 4 | 5 | Articles near me: location off, refused, refused for good (Open app settings), no fix in time and allowed each have their own message; `LocationService` tested with a fake plugin. |
-| AI feature | 5 | 4 | 5 | Consent and disclosure as in `AI_FEATURE.md`; slow, refused and wrong answers each handled; the answer is only shown; `AiRepository` tested with fakes, the server with 27 tests. |
+| AI feature | 5 | 4 | 5 | Consent and disclosure as in `AI_FEATURE.md`; slow, refused and wrong answers each handled; the answer is only shown; `AiRepository` tested with fakes, the server with 29 tests. |
 | User experience and accessibility | 10 | 4 | 10 | Light and dark themes from one seed; no overflow at 360 and 900 px; icon-only buttons have labels; contrast guideline tests pass in both themes; TalkBack checked on the phone. |
 | Documentation | 5 | 4 | 5 | README with screenshots, setup and a diagram; `DECISIONS.md` with 7 decisions; `AI_USAGE.md` per file with level, change and errors found. |
-| Process | 5 | 4 | 5 | Every member authored and reviewed a pull request in each milestone; merge commits; tags `proposal`, `m1`, `m2`, `final`. |
+| Process | 5 | 3 | 3.75 | Every member authored a pull request in each milestone and merge commits keep each member's history, but in the final submission Mohammed reviewed none, and #69 was merged without a review. |
 | Release | 5 | 4 | 5 | Two flavours with their own ids; the signed production APK on the `final` release; own icon and splash; version 1.0.0+2; `PRIVACY.md` matches the app. |
-| **Total** | **100** | | **100** | |
+| **Total** | **100** | | **98.75** | |
 
 ## User test
 
@@ -109,7 +113,7 @@ $ python tool/coverage_summary.py --min 60    # without generated files
 Total (74 files)    2517/2660   94.6 %
 
 $ cd ai-worker && npm test
-# tests 27
-# pass 27
+# tests 29
+# pass 29
 # fail 0
 ```

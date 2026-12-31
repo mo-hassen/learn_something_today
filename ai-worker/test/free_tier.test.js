@@ -167,3 +167,41 @@ test('the model list comes from GEMINI_MODELS, with a default', () => {
   assert.deepEqual(modelsFrom({ GEMINI_MODEL: 'only' }), ['only']);
   assert.deepEqual(modelsFrom({}), DEFAULT_MODELS);
 });
+
+test('the time budget stops before the app gives up', async () => {
+  // Model a answers "busy" after 13 s: no time is left for model b.
+  let clock = 0;
+  const fake = gemini({ 'model-a': { status: 429 } });
+  const slowFetch = async (url, init) => {
+    const res = await fake.fetchFn(url, init);
+    clock += 13000;
+    return res;
+  };
+  const res = await handle(
+    post('/simplify', article),
+    env,
+    slowFetch,
+    fakeCache(),
+    () => clock,
+  );
+  assert.equal(res.status, 429);
+  assert.deepEqual(fake.asked, ['model-a']);
+});
+
+test('each model gets at most what is left of the budget', async () => {
+  const signals = [];
+  const fetchFn = async (url, init) => {
+    signals.push(init.signal);
+    return new Response(JSON.stringify({ error: {} }), { status: 429 });
+  };
+  let clock = 0;
+  const three = { ...env, GEMINI_MODELS: 'model-a,model-b,model-c' };
+  await handle(post('/simplify', article), three, async (u, i) => {
+    const r = await fetchFn(u, i);
+    clock += 7000;
+    return r;
+  }, fakeCache(), () => clock);
+  // 14 s budget: models at 0 s and 7 s; at 14 s nothing is left for c.
+  assert.equal(signals.length, 2);
+});
+
